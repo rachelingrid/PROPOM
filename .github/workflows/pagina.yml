@@ -35,6 +35,13 @@ jobs:
           xvfb-run -a octave --no-gui --eval "executar_tudo"
           test -f site/index.html
 
+      - name: Incluir o app de coleta (offline, sem dados de participantes)
+        run: |
+          mkdir -p site/coleta
+          cp -r coleta/. site/coleta/
+          rm -rf site/coleta/octave
+          test -f site/coleta/index.html
+
       - name: Preparar a página
         uses: actions/upload-pages-artifact@v3
         with:

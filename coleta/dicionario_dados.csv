@@ -1,0 +1,123 @@
+﻿coluna;descricao;unidade_ou_tipo;grupo;nivel;codigo
+codigo;Código pseudonimizado do participante;texto;identificacao;;
+sessao_id;Identificador da sessão;texto;identificacao;;
+local;campo = ambiente não controlado, laboratorio = controlado;categoria;contexto;;
+data;Data da sessão (AAAA-MM-DD);data;contexto;;
+hora;Hora de início;hora;contexto;;
+idade;Idade em anos na data da sessão;número;demografia;3;
+sexo;Sexo declarado;categoria;demografia;3;
+amb_temp_C;Temperatura do ar no início (termo-higrômetro);°C;ambiente;3;
+amb_ur_pct;Umidade relativa do ar;%;ambiente;3;
+setup_deriva_C;Deriva do termógrafo na janela do teste;°C;setup;;
+setup_aprovado;Teste de deriva aprovado (1/0);0/1;setup;;
+conforto_termico;Conforto térmico relatado (campo);categoria;contexto_campo;3;
+suor;Suor no rosto (campo);categoria;contexto_campo;3;
+veio_do_sol_ou_andando;Chegou do sol ou andando (campo);categoria;contexto_campo;3;
+oculos;Uso de óculos (campo);categoria;contexto_campo;3;
+aclim_inicio;Início da aclimatação;data-hora;protocolo;;
+aclim_fim;Fim da aclimatação;data-hora;protocolo;;
+intervalo_aclim_foto_s;Segundos entre fim da aclimatação e a foto;s;protocolo;3;
+exc_lesao_periorbital_ativa;Lesão aberta, infecção ou inflamação ativa na região dos olhos;0/1;criterio_exclusao;1;
+exc_febre;Febre no momento ou nas últimas 24 h;0/1;criterio_exclusao;2;
+exc_gripe;Gripe / síndrome gripal atual;0/1;criterio_exclusao;2;
+exc_sol_previo;Exposição ao sol nas últimas 2 h (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_exercicio_previo;Exercício físico nas últimas 2 h (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_cafeina;Cafeína nas últimas 2 h (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_lesao_face_dente;Lesões de face ou dente;0/1;criterio_exclusao;2;
+exc_micropigmentacao;Tatuagem facial ou micropigmentação de sobrancelha nos últimos 30 dias (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_proc_dentario_dor;Procedimento dentário ou dor em face/dente nos últimos 30 dias (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_paralisia_bell;Paralisia facial de Bell (atual ou prévia);0/1;criterio_exclusao;2;
+exc_trauma_cirurgia_face;Trauma ou cirurgia de face nos últimos 6 meses (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_colirio;Colírio nas últimas 2 h (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_maquiagem_olhos;Maquiagem na região dos olhos (pedir remoção e registrar);0/1;criterio_exclusao;2;
+flag_exclusao;1 = algum critério de nível 1 ou 2 marcado, sai da análise principal;0/1;exclusao;;
+motivo_exclusao;Critérios marcados, separados por |;texto;exclusao;;
+impede_termografia;1 = critério de nível 1 marcado;0/1;exclusao;;
+cid_neoplasia;Câncer / neoplasia (atual ou prévio);0/1;historico_cid10;3;C00-D48
+cid_diabetes;Diabetes;0/1;historico_cid10;3;E10-E14
+cid_tireoide;Doença da tireoide;0/1;historico_cid10;3;E00-E07
+cid_hipertensao;Hipertensão arterial;0/1;historico_cid10;3;I10-I15
+cid_cardiopatia;Doença cardíaca;0/1;historico_cid10;3;I20-I52
+cid_neurologica;Doença neurológica;0/1;historico_cid10;3;G00-G99
+cid_saude_mental;Transtorno mental / neurodesenvolvimento;0/1;historico_cid10;3;F00-F99
+cid_autoimune;Doença autoimune / reumatológica;0/1;historico_cid10;3;M30-M36
+cid_oftalmologica;Doença dos olhos;0/1;historico_cid10;3;H00-H59
+cid_resp_cronica;Doença respiratória crônica;0/1;historico_cid10;3;J40-J47
+cid_covid_previa;COVID-19 prévia;0/1;historico_cid10;3;U07.1
+cid_pos_covid;Condição pós-COVID;0/1;historico_cid10;3;U09.9
+atc_betabloq;Betabloqueador;0/1;medicacao_atc;3;C07
+atc_anti_hipert;Outros anti-hipertensivos / diuréticos;0/1;medicacao_atc;3;C02 C03 C08 C09
+atc_vasodilatador;Vasodilatador;0/1;medicacao_atc;3;C01D C04
+atc_anticolinergico;Anticolinérgico;0/1;medicacao_atc;3;A03 N04A R03BB
+atc_antidepressivo;Antidepressivo;0/1;medicacao_atc;3;N06A
+atc_ansiol_hipnot;Ansiolítico / hipnótico / antipsicótico;0/1;medicacao_atc;3;N05
+atc_estimulante;Psicoestimulante;0/1;medicacao_atc;3;N06B
+atc_hormonio_tireoide;Hormônio tireoidiano;0/1;medicacao_atc;3;H03
+atc_corticoide;Corticoide sistêmico;0/1;medicacao_atc;3;H02
+atc_aine;Anti-inflamatório (AINE);0/1;medicacao_atc;3;M01A
+atc_colirio_continuo;Colírio de uso contínuo;0/1;medicacao_atc;3;S01
+cid_codigos;Grupos CID-10 marcados, separados por |;texto;historico;;
+atc_codigos;Classes ATC marcadas, separadas por |;texto;medicacao;;
+vacinas_covid_doses;Doses de vacina contra COVID-19;número;historico;3;
+sv_spo2_pct;Saturação periférica de O2;%;sinais_vitais;3;
+sv_pulso_bpm;Frequência de pulso;bpm;sinais_vitais;3;
+sv_pas_mmhg;Pressão arterial sistólica;mmHg;sinais_vitais;3;
+sv_pad_mmhg;Pressão arterial diastólica;mmHg;sinais_vitais;3;
+sv_temp_corporal_C;Temperatura corporal;°C;sinais_vitais;3;
+bia_peso_kg;Peso (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_altura_cm;Altura (Avanutri) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_imc;IMC (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_gordura_pct;Gordura corporal (%) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_massa_magra_kg;Massa magra (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_massa_musc_kg;Massa muscular (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_agua_total_l;Água corporal total (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_agua_intra_l;Água intracelular (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_agua_extra_l;Água extracelular (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_tmb_kcal;Taxa metabólica basal (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_gord_visceral;Gordura visceral (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_angulo_fase;Ângulo de fase (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z5_ohm;Impedância 5 kHz (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z50_ohm;Impedância 50 kHz (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z250_ohm;Impedância 250 kHz (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+cfq_total;Escore total do CFQ (0–100), vazio se incompleto;número;questionario;3;
+cfq_faltando;Itens do CFQ sem resposta;número;questionario;;
+ad8_total;Escore do AD8 (0–8), vazio se incompleto;número;questionario;3;
+ad8_sugestivo;AD8 >= 2;0/1;questionario;3;
+roi_od_cx;Centro da ROI em pixels (olho direito, x);pixel;termografia;;
+roi_od_cy;Centro da ROI em pixels (olho direito, y);pixel;termografia;;
+t_od_max;Temperatura máxima na ROI — olho direito;°C;termografia;;
+t_od_min;Temperatura mínima na ROI — olho direito;°C;termografia;;
+t_od_media;Temperatura média na ROI — olho direito;°C;termografia;;
+t_od_mediana;Temperatura mediana na ROI — olho direito;°C;termografia;;
+t_od_variancia;Temperatura variância amostral (n-1) na ROI — olho direito;°C²;termografia;;
+t_od_amplitude;Temperatura amplitude (máx-mín) na ROI — olho direito;°C;termografia;;
+roi_oe_cx;Centro da ROI em pixels (olho esquerdo, x);pixel;termografia;;
+roi_oe_cy;Centro da ROI em pixels (olho esquerdo, y);pixel;termografia;;
+t_oe_max;Temperatura máxima na ROI — olho esquerdo;°C;termografia;;
+t_oe_min;Temperatura mínima na ROI — olho esquerdo;°C;termografia;;
+t_oe_media;Temperatura média na ROI — olho esquerdo;°C;termografia;;
+t_oe_mediana;Temperatura mediana na ROI — olho esquerdo;°C;termografia;;
+t_oe_variancia;Temperatura variância amostral (n-1) na ROI — olho esquerdo;°C²;termografia;;
+t_oe_amplitude;Temperatura amplitude (máx-mín) na ROI — olho esquerdo;°C;termografia;;
+t_dif_max;Temperatura máxima na ROI — diferença direito − esquerdo;°C;termografia;;
+t_dif_min;Temperatura mínima na ROI — diferença direito − esquerdo;°C;termografia;;
+t_dif_media;Temperatura média na ROI — diferença direito − esquerdo;°C;termografia;;
+t_dif_mediana;Temperatura mediana na ROI — diferença direito − esquerdo;°C;termografia;;
+t_dif_variancia;Temperatura variância amostral (n-1) na ROI — diferença direito − esquerdo;°C²;termografia;;
+t_dif_amplitude;Temperatura amplitude (máx-mín) na ROI — diferença direito − esquerdo;°C;termografia;;
+termo_arquivo;Arquivo JPG da termografia;texto;termografia;;
+termo_emissividade;Emissividade gravada pela câmera;número;termografia;;
+termo_firmware;Firmware da câmera;texto;termografia;;
+termo_distancia;Distância gravada pela câmera;texto;termografia;;
+mc_altura_us_cm;Altura — estadiômetro de ultrassom (cm);número;bloco_marcia (só laboratório);;
+mc_preensao_d_kgf;Preensão palmar máx. — direita (kgf);número;bloco_marcia (só laboratório);;
+mc_preensao_e_kgf;Preensão palmar máx. — esquerda (kgf);número;bloco_marcia (só laboratório);;
+mc_handgrip_30_feito;Handgrip sustentado 30% / 3 min realizado (0/1);número;bloco_marcia (só laboratório);;
+mc_rv_braco_ocluido;Reatividade vascular — braço ocluído (D/E);texto;bloco_marcia (só laboratório);;
+mc_rv_tempo_oclusao_s;Tempo de oclusão (s);número;bloco_marcia (só laboratório);;
+mc_rv_pressao_mmhg;Pressão do manguito (mmHg);número;bloco_marcia (só laboratório);;
+mc_rv_arquivos;Arquivos da reatividade vascular (nomes);texto;bloco_marcia (só laboratório);;
+mc_rv_obs;Observações da reatividade vascular;texto;bloco_marcia (só laboratório);;
+mc_ecg_arquivo;ECG — arquivo do sinal (PENDENTE de especificação);texto;bloco_marcia (só laboratório);;
+mc_ecg_fs_hz;ECG — taxa de amostragem (Hz);número;bloco_marcia (só laboratório);;
+observacao;Observação livre;texto;contexto;;
