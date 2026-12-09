@@ -40,7 +40,9 @@
         (lista ? '<table class="lista"><tr><th>Início</th><th>Código</th><th>Local</th><th>Situação</th><th></th></tr>' + lista + '</table>' : '<p class="sub">Nenhuma sessão ainda.</p>') +
         '<h2>Exportação</h2><div class="botoes"><button id="expCsv">Exportar CSV para análise</button><button id="expJson">Backup completo (JSON)</button>' +
         '<label class="botao">Restaurar backup<input id="impJson" type="file" accept=".json,application/json" hidden></label></div>' +
-        '<p class="nota">O CSV não contém nome, telefone, e-mail nem data de nascimento. O JSON contém tudo: guarde em local seguro e nunca envie ao GitHub.</p>';
+        '<div class="aviso-dados"><p><strong>Atenção: os dados ficam só neste aparelho e neste navegador.</strong> Outro aparelho, ou outro navegador neste mesmo aparelho, não vê estas sessões. Use sempre o mesmo aparelho na coleta.</p>' +
+        '<p>Para levar os dados a outro aparelho ou juntar a coleta de duas pessoas: <strong>Backup completo (JSON)</strong> aqui e <strong>Restaurar backup</strong> no outro. Faça o backup ao fim de cada dia.</p>' +
+        '<p class="nota">O CSV não contém nome, telefone, e-mail nem data de nascimento. O JSON contém tudo: guarde em local seguro e nunca envie ao GitHub.</p></div>';
       $('#novaLab').onclick = function () { nova('laboratorio'); };
       $('#novaCampo').onclick = function () { nova('campo'); };
       app.querySelectorAll('[data-abrir]').forEach(function (b) { b.onclick = function () { abrir(b.getAttribute('data-abrir')); }; });

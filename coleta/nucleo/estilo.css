@@ -15,3 +15,5 @@ canvas.termo{width:100%;max-width:640px;image-rendering:pixelated;cursor:crossha
 fieldset{border:1px solid var(--borda);border-radius:6px;margin:.6em 0}details{margin:1em 0}summary{font-weight:600;cursor:pointer}
 .previa{border:1px solid var(--borda);padding:12px;border-radius:6px;overflow-x:auto}.previa img{max-width:100%;image-rendering:pixelated}
 footer{max-width:760px;margin:2em auto;padding:0 16px;color:var(--sub);font-size:.75rem}
+.aviso-dados{border:1px solid var(--campo);border-left:4px solid var(--campo);border-radius:6px;padding:4px 12px;margin:.5em 0}
+footer p{margin:.4em 0}
