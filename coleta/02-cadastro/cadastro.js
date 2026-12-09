@@ -22,7 +22,8 @@ PROPOM.cadastro = (function () {
     { id: 'exercicio_previo', texto: 'Exercício físico nas últimas 2 h (PROVISÓRIO)', nivel: 2 },
     { id: 'cafeina',          texto: 'Cafeína nas últimas 2 h (PROVISÓRIO)', nivel: 2 },
     { id: 'lesao_face_dente', texto: 'Lesões de face ou dente', nivel: 2 },
-    { id: 'micropigmentacao', texto: 'Tatuagem facial ou micropigmentação de sobrancelha nos últimos 30 dias (PROVISÓRIO)', nivel: 2 },
+    { id: 'micropigmentacao', texto: 'Tatuagem facial, micropigmentação de sobrancelha ou procedimento de cílios (extensão, permanente, micropigmentação) nos últimos 30 dias (PROVISÓRIO)', nivel: 2 },
+    { id: 'piercing_face',    texto: 'Piercing na face (registrar o local na observação)', nivel: 2 },
     { id: 'proc_dentario_dor',texto: 'Procedimento dentário ou dor em face/dente nos últimos 30 dias (PROVISÓRIO)', nivel: 2 },
     { id: 'paralisia_bell',   texto: 'Paralisia facial de Bell (atual ou prévia)', nivel: 2 },
     { id: 'trauma_cirurgia_face', texto: 'Trauma ou cirurgia de face nos últimos 6 meses (PROVISÓRIO)', nivel: 2 },
@@ -61,6 +62,48 @@ PROPOM.cadastro = (function () {
     { id: 'colirio_continuo',texto: 'Colírio de uso contínuo', atc: 'S01' }
   ];
 
+  // Imunizantes contra COVID-19 usados no Brasil (completar se aparecer outro na carteira)
+  var IMUNIZANTES = ['CoronaVac (Sinovac/Butantan)', 'AstraZeneca/Fiocruz (ChAdOx1)', 'Pfizer/Comirnaty monovalente',
+    'Pfizer/Comirnaty bivalente', 'Pfizer/Comirnaty XBB / atualizada', 'Janssen (Ad26)', 'Moderna / Spikevax', 'Outro (anotar na observação)'];
+  var TIPOS_DOSE = ['1ª dose', '2ª dose', 'Dose única', 'Reforço', 'Dose adicional'];
+
+  // Marcadores de COVID-19
+  var EXAMES_COVID = ['RT-PCR', 'Teste de antígeno', 'Sorologia (sangue) IgM/IgG', 'TC de tórax (vidro fosco)', 'Outro marcador'];
+  var RESULTADOS = ['Positivo', 'Negativo', 'Inconclusivo', 'Não sabe'];
+
+  /** Resumo da história de COVID para sinalização e CSV */
+  function resumoCovid(exames, suspeitas) {
+    exames = exames || []; suspeitas = suspeitas || [];
+    var pos = exames.filter(function (e) { return e.resultado === 'Positivo'; });
+    var datas = pos.map(function (e) { return e.data; }).filter(Boolean).sort();
+    function conta(tipo, res) { return exames.filter(function (e) { return e.tipo === tipo && (!res || e.resultado === res); }).length; }
+    return {
+      covid_n_exames: exames.length, covid_n_positivos: pos.length,
+      covid_n_rtpcr: conta('RT-PCR'), covid_n_rtpcr_pos: conta('RT-PCR', 'Positivo'),
+      covid_n_antigeno_pos: conta('Teste de antígeno', 'Positivo'),
+      covid_n_sorologia_pos: conta('Sorologia (sangue) IgM/IgG', 'Positivo'),
+      covid_tc_vidro_fosco: conta('TC de tórax (vidro fosco)', 'Positivo') > 0 ? 1 : 0,
+      covid_datas_positivos: datas.join('|'),
+      covid_primeiro_pos: datas[0] || '', covid_ultimo_pos: datas[datas.length - 1] || '',
+      covid_n_suspeitas: suspeitas.length,
+      covid_datas_suspeitas: suspeitas.map(function (x) { return x.data; }).filter(Boolean).sort().join('|'),
+      covid_confirmada: pos.length > 0 ? 1 : 0,
+      covid_alerta: (pos.length > 0 || suspeitas.length > 0) ? 1 : 0
+    };
+  }
+
+  /** Resumo vacinal para o CSV (doses em ordem de data) */
+  function resumoVacinas(doses, refISO) {
+    doses = (doses || []).filter(function (d) { return d.data || d.imunizante; })
+      .sort(function (a, b) { return (a.data || '9999').localeCompare(b.data || '9999'); });
+    var r = { vac_n_doses: doses.length };
+    doses.forEach(function (d, i) { var k = 'vac_' + (i + 1) + '_'; r[k + 'data'] = d.data; r[k + 'imunizante'] = d.imunizante; r[k + 'tipo'] = d.tipo; });
+    var ult = doses.length ? doses[doses.length - 1].data : '';
+    r.vac_ultima_data = ult;
+    r.vac_dias_desde_ultima = ult ? Math.round(((refISO ? new Date(refISO) : new Date()) - new Date(ult)) / 864e5) : '';
+    return r;
+  }
+
   /** Resume as respostas: impede termografia? flag analítica? motivos */
   function avaliar(respostas) {
     var r = { impede_termografia: false, flag_exclusao: 0, motivos: [] };
@@ -82,5 +125,6 @@ PROPOM.cadastro = (function () {
     return a;
   }
 
-  return { CRITERIOS: CRITERIOS, CONDICOES: CONDICOES, MEDICACOES: MEDICACOES, avaliar: avaliar, idade: idade };
+  return { CRITERIOS: CRITERIOS, CONDICOES: CONDICOES, MEDICACOES: MEDICACOES, IMUNIZANTES: IMUNIZANTES, TIPOS_DOSE: TIPOS_DOSE,
+           EXAMES_COVID: EXAMES_COVID, RESULTADOS: RESULTADOS, resumoCovid: resumoCovid, resumoVacinas: resumoVacinas, avaliar: avaliar, idade: idade };
 })();
