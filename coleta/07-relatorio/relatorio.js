@@ -40,16 +40,28 @@ PROPOM.relatorio = (function () {
     h.push('</table>');
 
     h.push('<h2>Termografia da face — região periorbital medial</h2>');
-    if (t.od && t.oe) {
-      if (imgDataURL) h.push('<img class="termo" src="' + imgDataURL + '" alt="Imagem térmica da face">');
-      var dif = TG.diferenca(t.od.m, t.oe.m);
+    [['aberto', 'Olhos abertos'], ['fechado', 'Olhos fechados']].forEach(function (cc, k) {
+      var x = t[cc[0]];
+      if (!x || !x.res || !x.res.od || !x.res.oe) { h.push('<h3>' + cc[1] + '</h3><p class="aberto">Não realizada nesta sessão.</p>'); return; }
+      h.push('<h3>' + cc[1] + '</h3>');
+      if (k === 0 && imgDataURL) h.push('<img class="termo" src="' + imgDataURL + '" alt="Imagem térmica central da série de olhos abertos">');
+      var dif = TG.diferenca(x.res.od.final, x.res.oe.final);
       h.push('<table><tr><th>°C</th><th>Olho direito</th><th>Olho esquerdo</th><th>Diferença D−E</th></tr>');
-      [['max', 'Máxima'], ['min', 'Mínima'], ['media', 'Média'], ['mediana', 'Mediana'], ['variancia', 'Variância'], ['amplitude', 'Amplitude']].forEach(function (k) {
-        var dd = k[0] === 'variancia' ? 4 : 2;
-        h.push('<tr><th>' + k[1] + '</th><td>' + f(t.od.m[k[0]], dd) + '</td><td>' + f(t.oe.m[k[0]], dd) + '</td><td>' + f(dif[k[0]], dd) + '</td></tr>');
+      TG.NOMES.forEach(function (n) {
+        var dd = n === 'variancia' ? 4 : n === 'dp' ? 3 : 2;
+        h.push('<tr><th>' + TG.ROTULOS[n] + '</th><td>' + f(x.res.od.final[n], dd) + '</td><td>' + f(x.res.oe.final[n], dd) + '</td><td>' + f(dif[n], dd) + '</td></tr>');
       });
-      h.push('</table><p class="nota">ROI ' + TG.PARAM.LADO + '×' + TG.PARAM.LADO + ' px no ponto mais quente de uma janela de busca ' + TG.PARAM.JANELA + '×' + TG.PARAM.JANELA + ' px no canto medial de cada olho.</p>');
-    } else h.push('<p class="aberto">Termografia não realizada nesta sessão.</p>');
+      h.push('</table>');
+    });
+    h.push('<p class="nota">ROI de ' + TG.PARAM.LADO + '×' + TG.PARAM.LADO + ' pixels no quadrante superior medial do canto interno de cada olho. ' +
+      'Série de ' + TG.PARAM.N_IMAGENS + ' imagens por condição; descartadas a primeira e a última; valores = média das 3 imagens centrais. ' +
+      'A imagem mostrada é a central da série de olhos abertos.</p>');
+
+    var cv = PROPOM.cadastro.resumoCovid(s.covid_exames, s.covid_suspeitas), vr = PROPOM.cadastro.resumoVacinas(s.vacinas, s.inicio);
+    h.push('<h2>Histórico de COVID-19 e vacinação (informado)</h2><table>' +
+      '<tr><th>Doses de vacina registradas</th><td>' + vr.vac_n_doses + (vr.vac_ultima_data ? ' · última em ' + esc(vr.vac_ultima_data) : '') + '</td></tr>' +
+      '<tr><th>Exames positivos</th><td>' + cv.covid_n_positivos + (cv.covid_datas_positivos ? ' (' + esc(cv.covid_datas_positivos.replace(/\|/g, ', ')) + ')' : '') + '</td></tr>' +
+      '<tr><th>Suspeitas sem confirmação</th><td>' + cv.covid_n_suspeitas + '</td></tr></table>');
 
     h.push('<h2>Avaliações complementares</h2>');
     if (s.local === 'campo') h.push(aberto(s));

@@ -26,9 +26,9 @@ desconectado. Nenhum dado é enviado a servidor nenhum.
 |---|---|---|
 | 1. Setup | temperatura e UR na faixa **e** teste de deriva aprovado liberam "Pronto para coleta" | ambiente apenas registrado |
 | 2. Cadastro | nome, nascimento, sexo, telefone, e-mail, TCLE; código gerado ou reaproveitado | igual |
-| 3. Critérios | checklist de exclusão (níveis 1–3), histórico CID-10, medicações ATC | igual |
-| 4. Aclimatação | 15 min sem falar: 10 de questionários (CFQ, AD8) + 5 de vídeo | igual + conforto térmico, suor, sol/caminhada, óculos |
-| 5. Termografia | JPG da UTi320E → matriz → ROI por olho → 6 métricas | igual |
+| 3. Critérios | checklist de exclusão (níveis 1–3), histórico CID-10, medicações ATC, vacinação dose a dose pela carteira, exames e suspeitas de COVID com sinalização | igual |
+| 4. Aclimatação | higiene do rosto (checagem), conforto térmico em 5 carinhas, 15 min sem falar: 10 de questionários + 5 de vídeo | igual + suor, sol/caminhada, óculos |
+| 5. Termografia | 5 JPG de olhos abertos + 5 de fechados → matriz → ROI 9×9 superomedial por olho → 7 métricas, média das 3 imagens centrais | igual |
 | 6. Sinais e BIA | SpO₂, pulso, PA, temperatura; PDF da Avanutri lido automaticamente | igual |
 | 7. Complementar | bloco Márcia: altura por ultrassom, preensão, reatividade vascular, ECG | não se aplica |
 | 8. Relatório | modelo único, impresso como PDF e enviado pelo compartilhar | campos de laboratório em aberto |
@@ -52,10 +52,16 @@ O JPG da UTi320E é convertido em matriz 320×240 °C pelo mesmo núcleo do
 [Conversor JPG-CSV UTi320E](https://rachelingrid.github.io/conversor-jpg-csv-uti320e/)
 (validado em 09/10/2026: diferença 0,00 °C em 384.000 pixels).
 
-Para cada olho: toque perto do canto medial → busca do pixel mais quente numa
-janela 9×9 → ROI 3×3 centrada nele → máxima, mínima, média, mediana, variância
-(n−1) e amplitude, mais a diferença direito − esquerdo. A posição da ROI vai para o
-CSV e a matriz inteira para o backup, para auditoria e reprocessamento no Octave.
+- **Séries:** 5 imagens de olhos abertos e 5 de olhos fechados.
+- **ROI:** na imagem central de cada série, toca-se o canto interno de cada olho. A ROI é um
+  quadrado de 9×9 pixels no **quadrante superior medial** desse canto (sobe e vai em direção ao nariz).
+  A mesma ROI vale para as 5 imagens da série.
+- **Métricas por imagem:** máxima, mínima, média, mediana, variância, desvio padrão e amplitude.
+- **Medida final:** descarta a 1ª e a 5ª imagem e faz a média de cada métrica nas 3 centrais.
+  O desvio padrão da média entre essas 3 imagens vai para o CSV como indicador de estabilidade.
+- **Relatório:** mostra a imagem central de olhos abertos com as ROIs e as tabelas das duas condições.
+
+A posição da ROI vai para o CSV e todas as matrizes para o backup, para auditoria e reprocessamento no Octave.
 
 ## Pastas
 
@@ -78,7 +84,7 @@ sw.js                   guarda o app para uso offline
 ## Pendências antes da coleta oficial
 
 1. **Avanutri:** calibrar os rótulos de `04-bioimpedancia/avanutri.js` com um PDF real sem dados pessoais.
-2. **ROI:** confirmar que janela 9×9 e ROI 3×3 batem com o script Octave do ProPOM; reprocessar os primeiros participantes no Octave.
+2. **ROI:** confirmar que a ROI 9×9 no quadrante superior medial bate com o script Octave do ProPOM; reprocessar os primeiros participantes no Octave.
 3. **Setup:** confirmar faixa ambiental e limite de deriva com o experimento `01_deriva_termica`.
 4. **Questionários:** inserir os enunciados das versões validadas do CFQ e do AD8-Brasil.
 5. **Prazos** dos critérios marcados PROVISÓRIO.

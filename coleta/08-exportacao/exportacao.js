@@ -12,27 +12,35 @@ var PROPOM = window.PROPOM || (window.PROPOM = {});
 
 PROPOM.exportacao = (function () {
   'use strict';
-  var C = PROPOM.cadastro, Q = PROPOM.questionarios, B = PROPOM.bioimpedancia, TG = PROPOM.termografia, M = PROPOM.marcia;
+  var MAX_DOSES = 8, C = PROPOM.cadastro, Q = PROPOM.questionarios, B = PROPOM.bioimpedancia, TG = PROPOM.termografia, M = PROPOM.marcia;
 
   function colunas() {
     var c = ['codigo', 'sessao_id', 'local', 'data', 'hora', 'idade', 'sexo',
       'amb_temp_C', 'amb_ur_pct', 'setup_deriva_C', 'setup_aprovado',
-      'conforto_termico', 'suor', 'veio_do_sol_ou_andando', 'oculos',
+      'higiene_face', 'conforto_termico', 'suor', 'veio_do_sol_ou_andando', 'oculos',
       'aclim_inicio', 'aclim_fim', 'intervalo_aclim_foto_s'];
     C.CRITERIOS.forEach(function (k) { c.push('exc_' + k.id); });
     c.push('flag_exclusao', 'motivo_exclusao', 'impede_termografia');
     C.CONDICOES.forEach(function (k) { c.push('cid_' + k.id); });
     C.MEDICACOES.forEach(function (k) { c.push('atc_' + k.id); });
-    c.push('cid_codigos', 'atc_codigos', 'vacinas_covid_doses',
+    c.push('cid_codigos', 'atc_codigos', 'vac_carteira_em_maos', 'vac_n_doses', 'vac_ultima_data', 'vac_dias_desde_ultima');
+    for (var v = 1; v <= MAX_DOSES; v++) c.push('vac_' + v + '_data', 'vac_' + v + '_tipo', 'vac_' + v + '_imunizante');
+    c.push('covid_alerta', 'covid_confirmada', 'covid_n_exames', 'covid_n_positivos', 'covid_n_rtpcr', 'covid_n_rtpcr_pos', 'covid_n_antigeno_pos',
+      'covid_n_sorologia_pos', 'covid_tc_vidro_fosco', 'covid_primeiro_pos', 'covid_ultimo_pos', 'covid_datas_positivos', 'covid_n_suspeitas', 'covid_datas_suspeitas');
+    c.push(
       'sv_spo2_pct', 'sv_pulso_bpm', 'sv_pas_mmhg', 'sv_pad_mmhg', 'sv_temp_corporal_C');
     B.CAMPOS.forEach(function (k) { c.push(k.id); });
     c.push('cfq_total', 'cfq_faltando', 'ad8_total', 'ad8_sugestivo');
-    ['od', 'oe'].forEach(function (o) {
-      c.push('roi_' + o + '_cx', 'roi_' + o + '_cy');
-      TG.NOMES.forEach(function (n) { c.push('t_' + o + '_' + n); });
+    ['ab', 'fe'].forEach(function (cd) {
+      c.push('t_' + cd + '_n_imagens', 't_' + cd + '_arquivos');
+      ['od', 'oe'].forEach(function (o) {
+        c.push('roi_' + cd + '_' + o + '_canto_x', 'roi_' + cd + '_' + o + '_canto_y', 'roi_' + cd + '_' + o + '_x0', 'roi_' + cd + '_' + o + '_y0');
+        TG.NOMES.forEach(function (n) { c.push('t_' + cd + '_' + o + '_' + n); });
+        c.push('t_' + cd + '_' + o + '_estab_dp');
+      });
+      TG.NOMES.forEach(function (n) { c.push('t_' + cd + '_dif_' + n); });
     });
-    TG.NOMES.forEach(function (n) { c.push('t_dif_' + n); });
-    c.push('termo_arquivo', 'termo_emissividade', 'termo_firmware', 'termo_distancia');
+    c.push('termo_emissividade', 'termo_firmware', 'termo_distancia', 'roi_lado_px');
     M.CAMPOS.forEach(function (k) { c.push(k.id); });
     c.push('observacao');
     return c;
@@ -55,15 +63,21 @@ PROPOM.exportacao = (function () {
     var q = s.questionarios || {};
     var cf = Q.CFQ.escore(q), ad = Q.AD8.escore(q);
     r.cfq_total = cf.total; r.cfq_faltando = cf.faltando; r.ad8_total = ad.total; r.ad8_sugestivo = ad.sugestivo;
-    var t = s.termo || {};
-    ['od', 'oe'].forEach(function (o) {
-      if (t[o]) {
-        r['roi_' + o + '_cx'] = t[o].roi.cx; r['roi_' + o + '_cy'] = t[o].roi.cy;
-        TG.NOMES.forEach(function (n) { r['t_' + o + '_' + n] = t[o].m[n]; });
-      }
+    var vr = C.resumoVacinas(s.vacinas, s.inicio); Object.keys(vr).forEach(function (k) { r[k] = vr[k]; });
+    var cv = C.resumoCovid(s.covid_exames, s.covid_suspeitas); Object.keys(cv).forEach(function (k) { r[k] = cv[k]; });
+    var t = s.termo || {}, meta = null;
+    [['ab', 'aberto'], ['fe', 'fechado']].forEach(function (cc) {
+      var x = t[cc[1]]; if (!x) return;
+      meta = meta || x.meta;
+      r['t_' + cc[0] + '_n_imagens'] = (x.arquivos || []).length; r['t_' + cc[0] + '_arquivos'] = (x.arquivos || []).join('|');
+      ['od', 'oe'].forEach(function (o) {
+        var roi = x.roi && x.roi[o];
+        if (roi) { r['roi_' + cc[0] + '_' + o + '_canto_x'] = roi.canto_x; r['roi_' + cc[0] + '_' + o + '_canto_y'] = roi.canto_y; r['roi_' + cc[0] + '_' + o + '_x0'] = roi.x0; r['roi_' + cc[0] + '_' + o + '_y0'] = roi.y0; r.roi_lado_px = roi.lado; }
+        if (x.res && x.res[o]) { TG.NOMES.forEach(function (n) { r['t_' + cc[0] + '_' + o + '_' + n] = x.res[o].final[n]; }); r['t_' + cc[0] + '_' + o + '_estab_dp'] = x.res[o].estab_dp_media; }
+      });
+      if (x.res && x.res.od && x.res.oe) { var d = TG.diferenca(x.res.od.final, x.res.oe.final); TG.NOMES.forEach(function (n) { r['t_' + cc[0] + '_dif_' + n] = d[n]; }); }
     });
-    if (t.od && t.oe) { var d = TG.diferenca(t.od.m, t.oe.m); TG.NOMES.forEach(function (n) { r['t_dif_' + n] = d[n]; }); }
-    if (t.meta) { r.termo_arquivo = t.arquivo; r.termo_emissividade = t.meta.emissividade; r.termo_firmware = t.meta.firmware; r.termo_distancia = t.meta.distancia; }
+    if (meta) { r.termo_emissividade = meta.emissividade; r.termo_firmware = meta.firmware; r.termo_distancia = meta.distancia; }
     return r;
   }
 

@@ -1,5 +1,5 @@
 /* ProPOM Coleta — guarda os arquivos do app no aparelho para uso offline. Não guarda dados de participantes. */
-var CACHE = 'propom-coleta-v2';
+var CACHE = 'propom-coleta-v3';
 var ARQS = ['./', 'index.html', 'nucleo/estilo.css', 'nucleo/db.js', 'nucleo/app.js', '01-setup/setup.js', '02-cadastro/cadastro.js',
   '03-questionarios/questionarios.js', '04-bioimpedancia/avanutri.js', '04-bioimpedancia/vendor/pdf.min.js', '04-bioimpedancia/vendor/pdf.worker.min.js',
   '05-termografia/conversor-core.js', '05-termografia/roi.js', '06-bloco-marcia/marcia.js', '07-relatorio/relatorio.js', '08-exportacao/exportacao.js'];
