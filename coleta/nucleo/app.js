@@ -230,7 +230,7 @@
       '<label>Veio do sol ou andando?<select id="veio_do_sol_ou_andando"><option></option><option>não</option><option>sol</option><option>andando</option><option>ambos</option></select></label>' +
       '<label>Usa óculos?<select id="oculos"><option></option><option>não</option><option>sim, retirou</option></select></label>';
     P.questionarios.LISTA.forEach(function (Qn) {
-      html += '<details><summary>' + esc(Qn.nome) + '</summary>' + Qn.itens.map(function (it) {
+      html += '<details><summary>' + esc(Qn.nome) + '</summary><p class="instrucao">' + esc(Qn.instrucao) + '</p>' + Qn.itens.map(function (it) {
         return '<fieldset><legend>' + esc(it.texto) + '</legend>' + Qn.opcoes.map(function (o) {
           return '<label class="opt"><input type="radio" name="' + it.id + '" value="' + o[0] + '"' + (q[it.id] === o[0] ? ' checked' : '') + '> ' + esc(o[1]) + '</label>';
         }).join('') + '</fieldset>';
@@ -355,7 +355,9 @@
           lerArquivo(f).then(P.bioimpedancia.lerPDF).then(function (r) {
             var n = 0; P.bioimpedancia.CAMPOS.forEach(function (c) { if (r.valores[c.id] !== '') { $('#' + c.id).value = r.valores[c.id]; n++; } });
             sessao.bia_texto_pdf = r.texto; sessao.dados.bia_arquivo = f.name;
-            $('#resPdf').innerHTML = r.valores.bia_texto_tem_conteudo ? n + ' de ' + P.bioimpedancia.CAMPOS.length + ' campos lidos. Confira.' : '<span class="alerta">PDF sem texto selecionável — digite os valores.</span>';
+            $('#resPdf').innerHTML = (r.valores.bia_texto_tem_conteudo ? (n ? n + ' de ' + P.bioimpedancia.CAMPOS.length + ' campos lidos. Confira.' + (r.avisos && r.avisos.length ? '<br><span class="alerta">' + esc(r.avisos.join(' · ')) + '</span>' : '') : '<span class="alerta">O texto do PDF foi lido, mas nenhum rótulo foi reconhecido. Digite os valores e envie à desenvolvedora o texto abaixo, apagando nome e dados pessoais.</span>')
+              : '<span class="alerta">PDF sem texto selecionável — digite os valores.</span>') +
+              '<details><summary>Ver o texto lido do PDF</summary><pre class="texto-pdf">' + esc(r.texto) + '</pre></details>';
           }).catch(function (er) { $('#resPdf').innerHTML = '<span class="alerta">Erro ao ler o PDF: ' + esc(er.message) + '</span>'; });
         };
         $('#voltar').onclick = termografia;

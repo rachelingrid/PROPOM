@@ -30,7 +30,7 @@ PROPOM.exportacao = (function () {
     c.push(
       'sv_spo2_pct', 'sv_pulso_bpm', 'sv_pas_mmhg', 'sv_pad_mmhg', 'sv_temp_corporal_C');
     B.CAMPOS.forEach(function (k) { c.push(k.id); });
-    c.push('cfq_total', 'cfq_faltando', 'ad8_total', 'ad8_sugestivo');
+    c.push('cfq_total', 'cfq_faltando', 'ad8_total', 'ad8_nao_sei', 'ad8_sugestivo');
     ['ab', 'fe'].forEach(function (cd) {
       c.push('t_' + cd + '_n_imagens', 't_' + cd + '_arquivos');
       ['od', 'oe'].forEach(function (o) {
@@ -62,7 +62,7 @@ PROPOM.exportacao = (function () {
     r.cid_codigos = cids.join('|'); r.atc_codigos = atcs.join('|');
     var q = s.questionarios || {};
     var cf = Q.CFQ.escore(q), ad = Q.AD8.escore(q);
-    r.cfq_total = cf.total; r.cfq_faltando = cf.faltando; r.ad8_total = ad.total; r.ad8_sugestivo = ad.sugestivo;
+    r.cfq_total = cf.total; r.cfq_faltando = cf.faltando; r.ad8_total = ad.total; r.ad8_nao_sei = ad.nao_sei; r.ad8_sugestivo = ad.sugestivo;
     var vr = C.resumoVacinas(s.vacinas, s.inicio); Object.keys(vr).forEach(function (k) { r[k] = vr[k]; });
     var cv = C.resumoCovid(s.covid_exames, s.covid_suspeitas); Object.keys(cv).forEach(function (k) { r[k] = cv[k]; });
     var t = s.termo || {}, meta = null;
