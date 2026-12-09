@@ -2,3 +2,9 @@ site/
 *.asv
 *~
 octave-workspace
+
+# Dados de participantes do app de coleta: NUNCA versionar (repositório público)
+propom_backup_*.json
+propom_coleta_*.csv
+coleta/dados/
+**/participantes/

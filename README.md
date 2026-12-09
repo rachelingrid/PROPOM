@@ -15,6 +15,12 @@ roda as análises do zero e publica a página com os gráficos, as tabelas e o c
 | `experimentos/01_deriva_termica` | Deriva térmica do termógrafo dentro da cabine (lotes 1 e 2) |
 | `experimentos/02_umidade_temperatura` | Temperatura e umidade: laboratório × cabine em quatro regimes do ar-condicionado |
 
+## App de coleta
+
+A pasta `coleta/` contém o app offline de coleta de participantes (campo e laboratório),
+publicado em https://rachelingrid.github.io/PROPOM/coleta/. Detalhes em [`coleta/README.md`](coleta/README.md).
+Nenhum dado de participante é guardado neste repositório.
+
 ## Rodar no próprio computador (offline)
 
 1. Instale o [GNU Octave](https://octave.org) (versão 8 ou mais recente).
