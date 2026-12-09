@@ -41,6 +41,9 @@ jobs:
           cp -r coleta/. site/coleta/
           rm -rf site/coleta/octave
           test -f site/coleta/index.html
+          mkdir -p site/coleta_Marcia
+          cp -r coleta_Marcia/. site/coleta_Marcia/
+          test -f site/coleta_Marcia/index.html
 
       - name: Preparar a página
         uses: actions/upload-pages-artifact@v3
