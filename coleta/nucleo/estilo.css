@@ -23,3 +23,8 @@ table.editavel input,table.editavel select{width:100%;font:inherit;padding:6px;b
 .carinha input{position:absolute;opacity:0}.carinha .emo{font-size:2.2rem;line-height:1.1}.carinha:has(input:checked){border-color:var(--destaque);background:color-mix(in srgb,var(--destaque) 14%,transparent)}
 .grande-check{font-weight:600;border:1px solid var(--borda);border-radius:6px;padding:10px}.serie{border-top:1px solid var(--borda);margin-top:1em}
 .instrucao{font-style:italic}.texto-pdf{white-space:pre-wrap;font-size:.75rem;max-height:300px;overflow:auto;border:1px solid var(--borda);padding:8px}
+.passo-roi{min-height:3em;font-size:1rem;margin:.4em 0}
+.lupa{border:2px solid var(--destaque);border-radius:8px;padding:10px;margin:10px 0}.lupa canvas{width:100%;max-width:492px;display:block;margin:0 auto;image-rendering:pixelated;cursor:crosshair;touch-action:manipulation}
+.setas{display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:center;margin:10px 0}.setas button{font-size:1.4rem;padding:12px 0}
+canvas.termo{touch-action:manipulation}
+.previa img.figura{width:100%;image-rendering:auto}

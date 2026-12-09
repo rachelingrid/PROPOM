@@ -53,13 +53,13 @@ O JPG da UTi320E é convertido em matriz 320×240 °C pelo mesmo núcleo do
 (validado em 09/10/2026: diferença 0,00 °C em 384.000 pixels).
 
 - **Séries:** 5 imagens de olhos abertos e 5 de olhos fechados.
-- **ROI:** na imagem central de cada série, toca-se o canto interno de cada olho. A ROI é um
+- **ROI:** na imagem central de cada série, toca-se perto do olho; abre uma lupa ampliada onde se toca o canto interno com precisão de pixel, com setas para ajuste fino, e confirma. A ROI é um
   quadrado de 9×9 pixels no **quadrante superior medial** desse canto (sobe e vai em direção ao nariz).
   A mesma ROI vale para as 5 imagens da série.
 - **Métricas por imagem:** máxima, mínima, média, mediana, variância, desvio padrão e amplitude.
 - **Medida final:** descarta a 1ª e a 5ª imagem e faz a média de cada métrica nas 3 centrais.
   O desvio padrão da média entre essas 3 imagens vai para o CSV como indicador de estabilidade.
-- **Relatório:** mostra a imagem central de olhos abertos com as ROIs e as tabelas das duas condições.
+- **Relatório:** uma figura por condição (abertos e fechados) com a imagem central, as ROIs marcadas e setas ligando cada ROI ao quadro de valores do olho (média das 3 imagens centrais), além das tabelas.
 
 A posição da ROI vai para o CSV e todas as matrizes para o backup, para auditoria e reprocessamento no Octave.
 

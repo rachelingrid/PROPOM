@@ -116,6 +116,83 @@ PROPOM.termografia = (function () {
     return { tmin: lo, tmax: hi };
   }
 
-  return { PARAM: PARAM, NOMES: NOMES, ROTULOS: ROTULOS, lerJPG: lerJPG, roiSuperiorMedial: roiSuperiorMedial,
+  /**
+   * Lupa: recorte (2*raio+1)² px em torno de (zx, zy), ampliado, na mesma escala de cor da imagem inteira.
+   * Desenha o pixel candidato a canto interno (branco) e a prévia da ROI (cor do olho).
+   * @returns {{x0:number, y0:number, lado:number}} origem do recorte, para converter toques
+   */
+  function desenharLupa(canvas, T, zx, zy, raio, cand, olho, esc) {
+    var lado = 2 * raio + 1, z = 12;
+    var x0 = limitar(zx - raio, 0, LARG - lado), y0 = limitar(zy - raio, 0, ALT - lado);
+    canvas.width = lado * z; canvas.height = lado * z;
+    var ctx = canvas.getContext('2d'), lo = esc.tmin, k = esc.tmax > lo ? 1 / (esc.tmax - lo) : 1;
+    for (var y = 0; y < lado; y++) for (var x = 0; x < lado; x++) {
+      var c = cor((T[(y0 + y) * LARG + x0 + x] - lo) * k);
+      ctx.fillStyle = 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')';
+      ctx.fillRect(x * z, y * z, z, z);
+    }
+    if (cand) {
+      var r = roiSuperiorMedial(cand.x, cand.y, olho);
+      ctx.strokeStyle = olho === 'od' ? '#00e5ff' : '#7CFC00'; ctx.lineWidth = 3;
+      ctx.strokeRect((r.x0 - x0) * z, (r.y0 - y0) * z, r.lado * z, r.lado * z);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      ctx.strokeRect((cand.x - x0) * z + 1, (cand.y - y0) * z + 1, z - 2, z - 2);
+    }
+    return { x0: x0, y0: y0, lado: lado, zoom: z };
+  }
+
+  function escalaCor(T) {
+    var lo = Infinity, hi = -Infinity;
+    for (var i = 0; i < T.length; i++) { if (T[i] < lo) lo = T[i]; if (T[i] > hi) hi = T[i]; }
+    return { tmin: lo, tmax: hi };
+  }
+
+  /**
+   * Figura do relatório: imagem central ampliada com as ROIs marcadas e uma seta de cada ROI
+   * até um quadro com as métricas finais (média das imagens centrais) daquele olho.
+   * OD à esquerda (lado do olho direito na imagem), OE à direita.
+   * @returns {string} PNG em data URL
+   */
+  function figuraRelatorio(T, roi, res, titulo) {
+    var Z = 2, IW = LARG * Z, IH = ALT * Z, PAINEL = 210, M = 14, TOPO = 30, W = IW + 2 * PAINEL + 4 * M, H = IH + TOPO + M;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    var base = document.createElement('canvas'); desenhar(base, T, []);
+    var IX = PAINEL + 2 * M, IY = TOPO;
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(base, IX, IY, IW, IH);
+    ctx.fillStyle = '#111'; ctx.font = 'bold 16px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(titulo, W / 2, 20);
+    var CORES = { od: '#00b8d4', oe: '#3fae1a' }, NOMEO = { od: 'Olho direito', oe: 'Olho esquerdo' };
+    var linhas = [['media', 'Média'], ['max', 'Máxima'], ['min', 'Mínima'], ['mediana', 'Mediana'], ['dp', 'Desvio padrão'], ['variancia', 'Variância'], ['amplitude', 'Amplitude']];
+    ['od', 'oe'].forEach(function (o) {
+      var r = roi && roi[o], m = res && res[o] && res[o].final; if (!r || !m) return;
+      var rx = IX + r.x0 * Z, ry = IY + r.y0 * Z, rl = r.lado * Z;
+      ctx.strokeStyle = CORES[o]; ctx.lineWidth = 3; ctx.strokeRect(rx - 1.5, ry - 1.5, rl + 3, rl + 3);
+      var px = o === 'od' ? M : IX + IW + M, alt = 26 + linhas.length * 19 + 22, py = IY + IH / 2 - alt / 2;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(px, py, PAINEL, alt);
+      ctx.strokeRect(px, py, PAINEL, alt);
+      ctx.fillStyle = CORES[o]; ctx.fillRect(px, py, PAINEL, 24);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(NOMEO[o], px + 8, py + 17);
+      ctx.font = '13px system-ui, sans-serif';
+      linhas.forEach(function (l, i) {
+        var y = py + 42 + i * 19, dd = l[0] === 'variancia' ? 3 : 2, u = l[0] === 'variancia' ? ' °C²' : ' °C';
+        ctx.fillStyle = '#333'; ctx.textAlign = 'left'; ctx.fillText(l[1], px + 8, y);
+        ctx.fillStyle = '#000'; ctx.textAlign = 'right'; ctx.font = (l[0] === 'media' ? 'bold ' : '') + '13px system-ui, sans-serif';
+        ctx.fillText(m[l[0]].toFixed(dd).replace('.', ',') + u, px + PAINEL - 8, y); ctx.font = '13px system-ui, sans-serif';
+      });
+      ctx.fillStyle = '#555'; ctx.textAlign = 'left'; ctx.font = '11px system-ui, sans-serif';
+      ctx.fillText('média das imagens ' + res[o].usadas.map(function (i) { return i + 1; }).join(', ') + ' de ' + res[o].porImagem.length, px + 8, py + alt - 7);
+      // seta: da borda do quadro até a ROI
+      var ax = o === 'od' ? px + PAINEL : px, ay = py + alt / 2, bx = o === 'od' ? rx - 3 : rx + rl + 3, by = ry + rl / 2;
+      ctx.strokeStyle = CORES[o]; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      var ang = Math.atan2(by - ay, bx - ax), L = 13;
+      ctx.fillStyle = CORES[o]; ctx.beginPath(); ctx.moveTo(bx, by);
+      ctx.lineTo(bx - L * Math.cos(ang - 0.4), by - L * Math.sin(ang - 0.4)); ctx.lineTo(bx - L * Math.cos(ang + 0.4), by - L * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill();
+    });
+    return cv.toDataURL('image/png');
+  }
+
+  return { PARAM: PARAM, NOMES: NOMES, figuraRelatorio: figuraRelatorio, desenharLupa: desenharLupa, escalaCor: escalaCor, ROTULOS: ROTULOS, lerJPG: lerJPG, roiSuperiorMedial: roiSuperiorMedial,
            metricas: metricas, serie: serie, indicesCentrais: indicesCentrais, diferenca: diferenca, desenhar: desenhar };
 })();

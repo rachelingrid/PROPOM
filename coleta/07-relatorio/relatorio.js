@@ -44,7 +44,8 @@ PROPOM.relatorio = (function () {
       var x = t[cc[0]];
       if (!x || !x.res || !x.res.od || !x.res.oe) { h.push('<h3>' + cc[1] + '</h3><p class="aberto">Não realizada nesta sessão.</p>'); return; }
       h.push('<h3>' + cc[1] + '</h3>');
-      if (k === 0 && imgDataURL) h.push('<img class="termo" src="' + imgDataURL + '" alt="Imagem térmica central da série de olhos abertos">');
+      var fig = imgDataURL && (typeof imgDataURL === 'string' ? (k === 0 ? imgDataURL : '') : imgDataURL[cc[0]]);
+      if (fig) h.push('<img class="figura" src="' + fig + '" alt="Imagem térmica central — ' + cc[1].toLowerCase() + ', com as ROIs e os valores de cada olho">');
       var dif = TG.diferenca(x.res.od.final, x.res.oe.final);
       h.push('<table><tr><th>°C</th><th>Olho direito</th><th>Olho esquerdo</th><th>Diferença D−E</th></tr>');
       TG.NOMES.forEach(function (n) {
@@ -55,7 +56,7 @@ PROPOM.relatorio = (function () {
     });
     h.push('<p class="nota">ROI de ' + TG.PARAM.LADO + '×' + TG.PARAM.LADO + ' pixels no quadrante superior medial do canto interno de cada olho. ' +
       'Série de ' + TG.PARAM.N_IMAGENS + ' imagens por condição; descartadas a primeira e a última; valores = média das 3 imagens centrais. ' +
-      'A imagem mostrada é a central da série de olhos abertos.</p>');
+      'Em cada figura, a imagem é a central da série; as setas ligam cada ROI aos valores daquele olho.</p>');
 
     h.push('<h2>Questionários</h2>');
     PROPOM.questionarios.LISTA.forEach(function (Qn) {
@@ -93,7 +94,7 @@ PROPOM.relatorio = (function () {
   var CSS = 'body{font:11pt/1.45 system-ui,sans-serif;color:#111;margin:18mm}h1{font-size:16pt;margin:0 0 4px}h2{font-size:12pt;margin:18px 0 6px;border-bottom:1px solid #999}' +
     'table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:3px 6px;text-align:left;font-size:10pt}th{background:#f2f2f2;font-weight:600}' +
     '.tag{display:inline-block;padding:2px 8px;border:1px solid #333;border-radius:3px;font-weight:600}.aberto{color:#555;font-style:italic}' +
-    '.nota,.aviso{font-size:9pt;color:#444}.escore{font-size:13pt}.termo{width:100%;max-width:480px;image-rendering:pixelated;display:block;margin:6px 0}';
+    '.nota,.aviso{font-size:9pt;color:#444}.escore{font-size:13pt}.figura{width:100%;display:block;margin:6px 0 10px;page-break-inside:avoid}.termo{width:100%;max-width:480px;image-rendering:pixelated;display:block;margin:6px 0}';
 
   function imprimir(s, p, imgDataURL) {
     var w = window.open('', '_blank');
