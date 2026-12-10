@@ -1,0 +1,237 @@
+﻿coluna;descricao;unidade_ou_tipo;grupo;nivel;codigo
+codigo;Código pseudonimizado do participante;texto;identificacao;;
+sessao_id;Identificador da sessão;texto;identificacao;;
+local;campo = ambiente não controlado, laboratorio = controlado;categoria;contexto;;
+data;Data da sessão (AAAA-MM-DD);data;contexto;;
+hora;Hora de início;hora;contexto;;
+idade;Idade em anos na data da sessão;número;demografia;3;
+sexo;Sexo declarado;categoria;demografia;3;
+amb_temp_C;Temperatura do ar no início (termo-higrômetro);°C;ambiente;3;
+amb_ur_pct;Umidade relativa do ar;%;ambiente;3;
+setup_deriva_C;Deriva do termógrafo na janela do teste;°C;setup;;
+setup_aprovado;Teste de deriva aprovado (1/0);0/1;setup;;
+higiene_face;Higiene do rosto feita antes da aclimatação (1/0);0/1;protocolo;2;
+conforto_termico;Conforto térmico: -2 muito frio, -1 frio, 0 confortável, 1 calor, 2 muito calor;escala -2..2;protocolo;3;
+suor;Suor no rosto (campo);categoria;contexto_campo;3;
+veio_do_sol_ou_andando;Chegou do sol ou andando (campo);categoria;contexto_campo;3;
+oculos;Uso de óculos (campo);categoria;contexto_campo;3;
+aclim_inicio;Início da aclimatação;data-hora;protocolo;;
+aclim_fim;Fim da aclimatação;data-hora;protocolo;;
+intervalo_aclim_foto_s;Segundos entre fim da aclimatação e a foto;s;protocolo;3;
+exc_lesao_periorbital_ativa;Lesão aberta, infecção ou inflamação ativa na região dos olhos;0/1;criterio_exclusao;1;
+exc_febre;Febre no momento ou nas últimas 24 h;0/1;criterio_exclusao;2;
+exc_gripe;Gripe / síndrome gripal atual;0/1;criterio_exclusao;2;
+exc_sol_previo;Exposição ao sol nas últimas 2 h (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_exercicio_previo;Exercício físico nas últimas 2 h (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_cafeina;Cafeína nas últimas 2 h (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_lesao_face_dente;Lesões de face ou dente;0/1;criterio_exclusao;2;
+exc_micropigmentacao;Tatuagem facial, micropigmentação de sobrancelha ou procedimento de cílios (extensão, permanente, micropigmentação) nos últimos 30 dias (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_piercing_face;Piercing na face (registrar o local na observação);0/1;criterio_exclusao;2;
+exc_proc_dentario_dor;Procedimento dentário ou dor em face/dente nos últimos 30 dias (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_paralisia_bell;Paralisia facial de Bell (atual ou prévia);0/1;criterio_exclusao;2;
+exc_trauma_cirurgia_face;Trauma ou cirurgia de face nos últimos 6 meses (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_colirio;Colírio nas últimas 2 h (PROVISÓRIO);0/1;criterio_exclusao;2;
+exc_maquiagem_olhos;Maquiagem na região dos olhos (pedir remoção e registrar);0/1;criterio_exclusao;2;
+flag_exclusao;1 = algum critério de nível 1 ou 2 marcado, sai da análise principal;0/1;exclusao;;
+motivo_exclusao;Critérios marcados, separados por |;texto;exclusao;;
+impede_termografia;1 = critério de nível 1 marcado;0/1;exclusao;;
+cid_neoplasia;Câncer / neoplasia (atual ou prévio);0/1;historico_cid10;3;C00-D48
+cid_diabetes;Diabetes;0/1;historico_cid10;3;E10-E14
+cid_tireoide;Doença da tireoide;0/1;historico_cid10;3;E00-E07
+cid_hipertensao;Hipertensão arterial;0/1;historico_cid10;3;I10-I15
+cid_cardiopatia;Doença cardíaca;0/1;historico_cid10;3;I20-I52
+cid_neurologica;Doença neurológica;0/1;historico_cid10;3;G00-G99
+cid_saude_mental;Transtorno mental / neurodesenvolvimento;0/1;historico_cid10;3;F00-F99
+cid_autoimune;Doença autoimune / reumatológica;0/1;historico_cid10;3;M30-M36
+cid_oftalmologica;Doença dos olhos;0/1;historico_cid10;3;H00-H59
+cid_resp_cronica;Doença respiratória crônica;0/1;historico_cid10;3;J40-J47
+cid_covid_previa;COVID-19 prévia;0/1;historico_cid10;3;U07.1
+cid_pos_covid;Condição pós-COVID;0/1;historico_cid10;3;U09.9
+atc_betabloq;Betabloqueador;0/1;medicacao_atc;3;C07
+atc_anti_hipert;Outros anti-hipertensivos / diuréticos;0/1;medicacao_atc;3;C02 C03 C08 C09
+atc_vasodilatador;Vasodilatador;0/1;medicacao_atc;3;C01D C04
+atc_anticolinergico;Anticolinérgico;0/1;medicacao_atc;3;A03 N04A R03BB
+atc_antidepressivo;Antidepressivo;0/1;medicacao_atc;3;N06A
+atc_ansiol_hipnot;Ansiolítico / hipnótico / antipsicótico;0/1;medicacao_atc;3;N05
+atc_estimulante;Psicoestimulante;0/1;medicacao_atc;3;N06B
+atc_hormonio_tireoide;Hormônio tireoidiano;0/1;medicacao_atc;3;H03
+atc_corticoide;Corticoide sistêmico;0/1;medicacao_atc;3;H02
+atc_aine;Anti-inflamatório (AINE);0/1;medicacao_atc;3;M01A
+atc_colirio_continuo;Colírio de uso contínuo;0/1;medicacao_atc;3;S01
+cid_codigos;Grupos CID-10 marcados, separados por |;texto;historico;;
+atc_codigos;Classes ATC marcadas, separadas por |;texto;medicacao;;
+vac_carteira_em_maos;Carteira de vacinação conferida (1/0);0/1;vacinacao;;
+vac_n_doses;Número de doses contra COVID-19 registradas;número;vacinacao;3;
+vac_ultima_data;Data da última dose;data;vacinacao;3;
+vac_dias_desde_ultima;Dias entre a última dose e a sessão;dias;vacinacao;3;
+vac_1_data;Data da 1ª dose em ordem cronológica;texto;vacinacao;3;
+vac_1_tipo;Tipo da 1ª dose em ordem cronológica;texto;vacinacao;3;
+vac_1_imunizante;Imunizante da 1ª dose em ordem cronológica;texto;vacinacao;3;
+vac_2_data;Data da 2ª dose em ordem cronológica;texto;vacinacao;3;
+vac_2_tipo;Tipo da 2ª dose em ordem cronológica;texto;vacinacao;3;
+vac_2_imunizante;Imunizante da 2ª dose em ordem cronológica;texto;vacinacao;3;
+vac_3_data;Data da 3ª dose em ordem cronológica;texto;vacinacao;3;
+vac_3_tipo;Tipo da 3ª dose em ordem cronológica;texto;vacinacao;3;
+vac_3_imunizante;Imunizante da 3ª dose em ordem cronológica;texto;vacinacao;3;
+vac_4_data;Data da 4ª dose em ordem cronológica;texto;vacinacao;3;
+vac_4_tipo;Tipo da 4ª dose em ordem cronológica;texto;vacinacao;3;
+vac_4_imunizante;Imunizante da 4ª dose em ordem cronológica;texto;vacinacao;3;
+vac_5_data;Data da 5ª dose em ordem cronológica;texto;vacinacao;3;
+vac_5_tipo;Tipo da 5ª dose em ordem cronológica;texto;vacinacao;3;
+vac_5_imunizante;Imunizante da 5ª dose em ordem cronológica;texto;vacinacao;3;
+vac_6_data;Data da 6ª dose em ordem cronológica;texto;vacinacao;3;
+vac_6_tipo;Tipo da 6ª dose em ordem cronológica;texto;vacinacao;3;
+vac_6_imunizante;Imunizante da 6ª dose em ordem cronológica;texto;vacinacao;3;
+vac_7_data;Data da 7ª dose em ordem cronológica;texto;vacinacao;3;
+vac_7_tipo;Tipo da 7ª dose em ordem cronológica;texto;vacinacao;3;
+vac_7_imunizante;Imunizante da 7ª dose em ordem cronológica;texto;vacinacao;3;
+vac_8_data;Data da 8ª dose em ordem cronológica;texto;vacinacao;3;
+vac_8_tipo;Tipo da 8ª dose em ordem cronológica;texto;vacinacao;3;
+vac_8_imunizante;Imunizante da 8ª dose em ordem cronológica;texto;vacinacao;3;
+covid_alerta;1 = COVID confirmada OU suspeita registrada (sinalização);0/1;covid;3;
+covid_confirmada;1 = ao menos um exame positivo;0/1;covid;3;U07.1
+covid_n_exames;Exames/marcadores de COVID registrados;número;covid;3;
+covid_n_positivos;Exames positivos (qualquer tipo);número;covid;3;
+covid_n_rtpcr;RT-PCR realizados;número;covid;3;
+covid_n_rtpcr_pos;RT-PCR positivos;número;covid;3;
+covid_n_antigeno_pos;Testes de antígeno positivos;número;covid;3;
+covid_n_sorologia_pos;Sorologias (sangue) positivas;número;covid;3;
+covid_tc_vidro_fosco;TC de tórax com vidro fosco (1/0);0/1;covid;3;
+covid_primeiro_pos;Data do primeiro positivo;data;covid;3;
+covid_ultimo_pos;Data do último positivo;data;covid;3;
+covid_datas_positivos;Datas de todos os positivos, separadas por |;texto;covid;3;
+covid_n_suspeitas;Suspeitas sem confirmação;número;covid;3;
+covid_datas_suspeitas;Datas das suspeitas, separadas por |;texto;covid;3;
+sv_spo2_pct;Saturação periférica de O2;%;sinais_vitais;3;
+sv_pulso_bpm;Frequência de pulso;bpm;sinais_vitais;3;
+sv_pas_mmhg;Pressão arterial sistólica;mmHg;sinais_vitais;3;
+sv_pad_mmhg;Pressão arterial diastólica;mmHg;sinais_vitais;3;
+sv_temp_corporal_C;Temperatura corporal;°C;sinais_vitais;3;
+bia_estatura_m;Estatura registrada na Avanutri (m) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_tmb_kcal;Taxa metabólica basal (kcal) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_indice_apendicular;Índice apendicular (kg/m²) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_idade_metabolica;Idade metabólica (anos) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_peso_kg;Peso (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_gordura_pct;Gordura corporal (%) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_massa_gordura_kg;Massa de gordura (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_mlg_kg;Massa livre de gordura (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_mme_kg;Massa muscular esquelética (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_agua_total_l;Água corporal total (L) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_agua_intra_l;Água intracelular (L) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_agua_extra_l;Água extracelular (L) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_imc;IMC (kg/m²) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_gord_visceral;Gordura visceral (área ou nível) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_proteina_kg;Proteína (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_minerais_kg;Minerais (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_mm_braco_d_kg;Massa magra braço direito (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_mm_braco_e_kg;Massa magra braço esquerdo (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_mm_tronco_kg;Massa magra tronco (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_mm_perna_d_kg;Massa magra perna direita (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_mm_perna_e_kg;Massa magra perna esquerda (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_gord_braco_d_kg;Gordura braço direito (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_gord_braco_e_kg;Gordura braço esquerdo (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_gord_tronco_kg;Gordura tronco (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_gord_perna_d_kg;Gordura perna direita (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_gord_perna_e_kg;Gordura perna esquerda (kg) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z5_bd;Z 5 kHz braço dir. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z5_be;Z 5 kHz braço esq. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z5_tr;Z 5 kHz tronco (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z5_pd;Z 5 kHz perna dir. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z5_pe;Z 5 kHz perna esq. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z50_bd;Z 50 kHz braço dir. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z50_be;Z 50 kHz braço esq. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z50_tr;Z 50 kHz tronco (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z50_pd;Z 50 kHz perna dir. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z50_pe;Z 50 kHz perna esq. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z250_bd;Z 250 kHz braço dir. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z250_be;Z 250 kHz braço esq. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z250_tr;Z 250 kHz tronco (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z250_pd;Z 250 kHz perna dir. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+bia_z250_pe;Z 250 kHz perna esq. (Ω) (Avanutri, coletada no bloco ProPOM, compartilhada com o bloco Márcia);número;bioimpedancia;3;
+cfq_total;Escore total do CFQ (0–100, itens 0–4), vazio se incompleto;número;questionario;3;
+cfq_faltando;Itens do CFQ sem resposta;número;questionario;;
+ad8_total;Escore do AD8 (0–8), vazio se incompleto;número;questionario;3;
+ad8_nao_sei;Respostas "Não sei" no AD8 (valem 0);número;questionario;;
+ad8_sugestivo;AD8 >= 3 (corte da validação brasileira);0/1;questionario;3;
+t_ab_n_imagens;Imagens carregadas na série de olhos abertos;número;termografia;;
+t_ab_arquivos;Arquivos da série de olhos abertos, em ordem;texto;termografia;;
+roi_ab_od_canto_x;Canto interno tocado, x — olho direito, olhos abertos;pixel;termografia;;
+roi_ab_od_canto_y;Canto interno tocado, y — olho direito, olhos abertos;pixel;termografia;;
+roi_ab_od_x0;Canto superior esquerdo da ROI, x — olho direito, olhos abertos;pixel;termografia;;
+roi_ab_od_y0;Canto superior esquerdo da ROI, y — olho direito, olhos abertos;pixel;termografia;;
+t_ab_od_max;Temperatura máxima na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos abertos;°C;termografia;;
+t_ab_od_min;Temperatura mínima na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos abertos;°C;termografia;;
+t_ab_od_media;Temperatura média na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos abertos;°C;termografia;;
+t_ab_od_mediana;Temperatura mediana na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos abertos;°C;termografia;;
+t_ab_od_variancia;Temperatura variância amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos abertos;°C²;termografia;;
+t_ab_od_dp;Temperatura desvio padrão amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos abertos;°C;termografia;;
+t_ab_od_amplitude;Temperatura amplitude (máx-mín) na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos abertos;°C;termografia;;
+t_ab_od_estab_dp;Desvio padrão da temperatura média entre as 3 imagens centrais (estabilidade) — olho direito, olhos abertos;°C;termografia;;
+roi_ab_oe_canto_x;Canto interno tocado, x — olho esquerdo, olhos abertos;pixel;termografia;;
+roi_ab_oe_canto_y;Canto interno tocado, y — olho esquerdo, olhos abertos;pixel;termografia;;
+roi_ab_oe_x0;Canto superior esquerdo da ROI, x — olho esquerdo, olhos abertos;pixel;termografia;;
+roi_ab_oe_y0;Canto superior esquerdo da ROI, y — olho esquerdo, olhos abertos;pixel;termografia;;
+t_ab_oe_max;Temperatura máxima na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos abertos;°C;termografia;;
+t_ab_oe_min;Temperatura mínima na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos abertos;°C;termografia;;
+t_ab_oe_media;Temperatura média na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos abertos;°C;termografia;;
+t_ab_oe_mediana;Temperatura mediana na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos abertos;°C;termografia;;
+t_ab_oe_variancia;Temperatura variância amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos abertos;°C²;termografia;;
+t_ab_oe_dp;Temperatura desvio padrão amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos abertos;°C;termografia;;
+t_ab_oe_amplitude;Temperatura amplitude (máx-mín) na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos abertos;°C;termografia;;
+t_ab_oe_estab_dp;Desvio padrão da temperatura média entre as 3 imagens centrais (estabilidade) — olho esquerdo, olhos abertos;°C;termografia;;
+t_ab_dif_max;Temperatura máxima na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos abertos;°C;termografia;;
+t_ab_dif_min;Temperatura mínima na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos abertos;°C;termografia;;
+t_ab_dif_media;Temperatura média na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos abertos;°C;termografia;;
+t_ab_dif_mediana;Temperatura mediana na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos abertos;°C;termografia;;
+t_ab_dif_variancia;Temperatura variância amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos abertos;°C²;termografia;;
+t_ab_dif_dp;Temperatura desvio padrão amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos abertos;°C;termografia;;
+t_ab_dif_amplitude;Temperatura amplitude (máx-mín) na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos abertos;°C;termografia;;
+t_fe_n_imagens;Imagens carregadas na série de olhos fechados;número;termografia;;
+t_fe_arquivos;Arquivos da série de olhos fechados, em ordem;texto;termografia;;
+roi_fe_od_canto_x;Canto interno tocado, x — olho direito, olhos fechados;pixel;termografia;;
+roi_fe_od_canto_y;Canto interno tocado, y — olho direito, olhos fechados;pixel;termografia;;
+roi_fe_od_x0;Canto superior esquerdo da ROI, x — olho direito, olhos fechados;pixel;termografia;;
+roi_fe_od_y0;Canto superior esquerdo da ROI, y — olho direito, olhos fechados;pixel;termografia;;
+t_fe_od_max;Temperatura máxima na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos fechados;°C;termografia;;
+t_fe_od_min;Temperatura mínima na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos fechados;°C;termografia;;
+t_fe_od_media;Temperatura média na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos fechados;°C;termografia;;
+t_fe_od_mediana;Temperatura mediana na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos fechados;°C;termografia;;
+t_fe_od_variancia;Temperatura variância amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos fechados;°C²;termografia;;
+t_fe_od_dp;Temperatura desvio padrão amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos fechados;°C;termografia;;
+t_fe_od_amplitude;Temperatura amplitude (máx-mín) na ROI 9x9 superomedial, média das 3 imagens centrais — olho direito, olhos fechados;°C;termografia;;
+t_fe_od_estab_dp;Desvio padrão da temperatura média entre as 3 imagens centrais (estabilidade) — olho direito, olhos fechados;°C;termografia;;
+roi_fe_oe_canto_x;Canto interno tocado, x — olho esquerdo, olhos fechados;pixel;termografia;;
+roi_fe_oe_canto_y;Canto interno tocado, y — olho esquerdo, olhos fechados;pixel;termografia;;
+roi_fe_oe_x0;Canto superior esquerdo da ROI, x — olho esquerdo, olhos fechados;pixel;termografia;;
+roi_fe_oe_y0;Canto superior esquerdo da ROI, y — olho esquerdo, olhos fechados;pixel;termografia;;
+t_fe_oe_max;Temperatura máxima na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos fechados;°C;termografia;;
+t_fe_oe_min;Temperatura mínima na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos fechados;°C;termografia;;
+t_fe_oe_media;Temperatura média na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos fechados;°C;termografia;;
+t_fe_oe_mediana;Temperatura mediana na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos fechados;°C;termografia;;
+t_fe_oe_variancia;Temperatura variância amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos fechados;°C²;termografia;;
+t_fe_oe_dp;Temperatura desvio padrão amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos fechados;°C;termografia;;
+t_fe_oe_amplitude;Temperatura amplitude (máx-mín) na ROI 9x9 superomedial, média das 3 imagens centrais — olho esquerdo, olhos fechados;°C;termografia;;
+t_fe_oe_estab_dp;Desvio padrão da temperatura média entre as 3 imagens centrais (estabilidade) — olho esquerdo, olhos fechados;°C;termografia;;
+t_fe_dif_max;Temperatura máxima na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos fechados;°C;termografia;;
+t_fe_dif_min;Temperatura mínima na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos fechados;°C;termografia;;
+t_fe_dif_media;Temperatura média na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos fechados;°C;termografia;;
+t_fe_dif_mediana;Temperatura mediana na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos fechados;°C;termografia;;
+t_fe_dif_variancia;Temperatura variância amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos fechados;°C²;termografia;;
+t_fe_dif_dp;Temperatura desvio padrão amostral (n-1) na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos fechados;°C;termografia;;
+t_fe_dif_amplitude;Temperatura amplitude (máx-mín) na ROI 9x9 superomedial, média das 3 imagens centrais — diferença direito − esquerdo, olhos fechados;°C;termografia;;
+termo_emissividade;Emissividade gravada pela câmera;número;termografia;;
+termo_firmware;Firmware da câmera;texto;termografia;;
+termo_distancia;Distância gravada pela câmera;texto;termografia;;
+roi_lado_px;Lado da ROI em pixels;pixel;termografia;;
+mc_altura_us_cm;Altura — estadiômetro de ultrassom (cm);número;bloco_marcia (só laboratório);;
+mc_preensao_d_kgf;Preensão palmar máx. — direita (kgf);número;bloco_marcia (só laboratório);;
+mc_preensao_e_kgf;Preensão palmar máx. — esquerda (kgf);número;bloco_marcia (só laboratório);;
+mc_handgrip_30_feito;Handgrip sustentado 30% / 3 min realizado (0/1);número;bloco_marcia (só laboratório);;
+mc_rv_braco_ocluido;Reatividade vascular — braço ocluído (D/E);texto;bloco_marcia (só laboratório);;
+mc_rv_tempo_oclusao_s;Tempo de oclusão (s);número;bloco_marcia (só laboratório);;
+mc_rv_pressao_mmhg;Pressão do manguito (mmHg);número;bloco_marcia (só laboratório);;
+mc_rv_arquivos;Arquivos da reatividade vascular (nomes);texto;bloco_marcia (só laboratório);;
+mc_rv_obs;Observações da reatividade vascular;texto;bloco_marcia (só laboratório);;
+mc_ecg_arquivo;ECG — arquivo do sinal (PENDENTE de especificação);texto;bloco_marcia (só laboratório);;
+mc_ecg_fs_hz;ECG — taxa de amostragem (Hz);número;bloco_marcia (só laboratório);;
+observacao;Observação livre;texto;contexto;;
