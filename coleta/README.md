@@ -1,99 +1,150 @@
-# ProPOM Coleta
+# ProPOM — coleta e processamento termográfico periorbital (GNU Octave)
 
-App de coleta para tablet ou celular: setup, cadastro, critérios, aclimatação,
-termografia de face, sinais vitais, bioimpedância Avanutri, bloco complementar
-(Márcia) e relatório do participante. Um único app para **campo** e **laboratório**.
+Roda offline, em Octave puro (sem pacotes extras e sem Python). Use a interface gráfica do Octave para ter janelas de botões e a abertura automática do PDF.
 
-**Endereço:** https://rachelingrid.github.io/PROPOM/coleta/
+## Usar em um computador novo
 
-## Funciona sem internet
+**1. Instalar o GNU Octave (versão 8 ou mais recente)**
+- Baixe em https://octave.org/download.
+- Sem permissão de administrador, use a versão **ZIP (portátil)** do Windows: descompacte e abra pelo `octave.vbs`.
 
-Abra o endereço uma vez com internet; o navegador guarda o app. Depois ele abre
-desconectado. Nenhum dado é enviado a servidor nenhum.
+**2. Baixar os dois repositórios.** Em cada página, clique em **Code → Download ZIP**:
+- https://github.com/rachelingrid/PROPOM
+- https://github.com/rachelingrid/conversor-jpg-csv-uti320e
 
-## Proteção de dados
+Descompacte os dois **lado a lado, na mesma pasta**:
 
-- Cadastro, imagens e respostas ficam **somente no aparelho** (armazenamento do navegador).
-- O **CSV de análise** não tem nome, telefone, e-mail nem data de nascimento:
-  só o código pseudonimizado (`PP-AAMM-XXXX`) e a idade.
-- O **backup JSON** tem tudo, inclusive identificação e matrizes térmicas.
-  Guarde em local seguro. **Nunca** envie ao GitHub (o `.gitignore` bloqueia esses arquivos).
-- Limpar os dados do navegador apaga o banco. Faça o backup JSON ao fim de cada ação.
+```
+C:\ProPOM\
+   PROPOM-main\
+   conversor-jpg-csv-uti320e-main\
+```
 
-## Fluxo
+**3. Executar**
+- Abra o Octave (interface gráfica).
+- No navegador de arquivos do Octave, entre em `PROPOM-main\coleta`, ou digite `cd C:\ProPOM\PROPOM-main\coleta`.
+- Digite `propom`.
 
-| Etapa | Laboratório | Campo |
-|---|---|---|
-| 1. Setup | temperatura e UR na faixa **e** teste de deriva aprovado liberam "Pronto para coleta" | ambiente apenas registrado |
-| 2. Cadastro | nome, nascimento, sexo, telefone, e-mail, TCLE; código gerado ou reaproveitado | igual |
-| 3. Critérios | checklist de exclusão (níveis 1–3), histórico CID-10, medicações ATC, vacinação dose a dose pela carteira, exames e suspeitas de COVID com sinalização | igual |
-| 4. Aclimatação | higiene do rosto (checagem), conforto térmico em 5 carinhas, 15 min sem falar: 10 de questionários + 5 de vídeo | igual + suor, sol/caminhada, óculos |
-| 5. Termografia | 5 JPG de olhos abertos + 5 de fechados → matriz → ROI 9×9 superomedial por olho → 7 métricas, média das 3 imagens centrais | igual |
-| 6. Sinais e BIA | SpO₂, pulso, PA, temperatura; "Relatório de Avaliações" da Avanutri lido automaticamente (41 campos: composição, água intra/extracelular, segmentar e impedâncias por segmento em 5/50/250 kHz) | igual |
-| 7. Complementar | bloco Márcia: altura por ultrassom, preensão, reatividade vascular, ECG | não se aplica |
-| 8. Relatório | modelo único, impresso como PDF e enviado pelo compartilhar | campos de laboratório em aberto |
+**4. Conferir a instalação (opcional)**
 
-Um participante que vai ao campo e depois ao laboratório mantém o mesmo código:
-as duas sessões formam um **par** para comparação.
+```octave
+propom_roi('dados', 'saida');  testes_propom_roi('dados', 'saida')
+```
 
-## Critérios: coleta-se tudo, exclui-se na análise
+O resultado esperado é "18 testes aprovados".
 
-| Nível | Efeito |
+Nenhum desses passos usa a internet depois do download.
+
+**Onde ficam os dados.** As coletas ficam em `coleta\PROPOM_DADOS`, **no computador onde rodou**. Para levar os dados com você, aponte `P.raiz` em `config_propom.m` para um pendrive ou HD externo, por exemplo `'E:\PROPOM_DADOS'`. Ao trocar de computador, basta usar o mesmo pendrive.
+
+## Uso
+
+No Octave, dentro desta pasta, digite:
+
+```octave
+propom
+```
+
+O menu tem três botões:
+
+| Botão | O que faz |
 |---|---|
-| 1 — impeditivo | só a termografia não é feita naquele dia (ex.: lesão ativa na região dos olhos) |
-| 2 — exclusão analítica | coleta normal; `flag_exclusao = 1` tira o registro da análise principal |
-| 3 — covariável / alerta | não exclui; entra como variável de ajuste (CID-10, ATC, sinais vitais…) |
+| **Nova coleta** | Registra a coleta: ambiente, checklist, aclimatação, participante, biometria, sinais vitais, questionário, orientação, posicionamento e captura. Não processa nada. |
+| **Processar coleta e emitir relatório completo** | Escolhe uma coleta registrada, processa as imagens, calcula UR e temperatura no momento de cada imagem e emite os relatórios. |
+| **Sair** | Fecha o menu. |
 
-Itens marcados **PROVISÓRIO** em `02-cadastro/cadastro.js` têm prazos a confirmar.
+## Pastas (criadas automaticamente em `PROPOM_DADOS`)
 
-## Termografia
+Para mudar o local, edite `P.raiz` em `config_propom.m`, por exemplo para `C:\ProPOM`.
 
-O JPG da UTi320E é convertido em matriz 320×240 °C pelo mesmo núcleo do
-[Conversor JPG-CSV UTi320E](https://rachelingrid.github.io/conversor-jpg-csv-uti320e/)
-(validado em 09/10/2026: diferença 0,00 °C em 384.000 pixels).
+| Pasta | O que vai nela | Quem coloca |
+|---|---|---|
+| `TEMUR` | CSVs exportados do termo-higrômetro (Govee). Pode acumular vários arquivos: o programa junta todos e ordena por horário. | você, **depois** da coleta |
+| `TERMOJPG\<código>` | JPGs capturados pela câmera | você, depois da captura |
+| `TERMOCSV\<código>` | CSVs das imagens térmicas. **São gerados automaticamente a partir dos JPGs** se a pasta estiver vazia. | programa (ou você) |
+| `ANAMNESE\QUESTIONARIOS` | CSVs baixados do Mentaltracking | você, antes da coleta |
+| `ANAMNESE\<código>` | `registro.csv` (checklist, biometria, sinais vitais, horários), `capturas.csv`, `questionario.csv` | programa |
+| `ANAMNESE\identificacao_PRIVADO.csv` | código × nome × nascimento × sexo | programa |
+| `RESULTADOS\<código>` | processamento térmico, `ambiente_por_imagem.csv` e relatórios em PDF | programa |
+| `RESULTADOS\*_consolidado.csv` | tabelas de todas as coletas, sem nome nem data de nascimento | programa |
 
-- **Séries:** 5 imagens de olhos abertos e 5 de olhos fechados.
-- **ROI:** na imagem central de cada série, toca-se o canto interno de cada olho. A ROI é um
-  quadrado de 9×9 pixels no **quadrante superior medial** desse canto (sobe e vai em direção ao nariz).
-  A mesma ROI vale para as 5 imagens da série.
-- **Métricas por imagem:** máxima, mínima, média, mediana, variância, desvio padrão e amplitude.
-- **Medida final:** descarta a 1ª e a 5ª imagem e faz a média de cada métrica nas 3 centrais.
-  O desvio padrão da média entre essas 3 imagens vai para o CSV como indicador de estabilidade.
-- **Relatório:** mostra a imagem central de olhos abertos com as ROIs e as tabelas das duas condições.
+A pasta `PROPOM_DADOS` está no `.gitignore`: **dados de participantes não vão para o GitHub.**
 
-A posição da ROI vai para o CSV e todas as matrizes para o backup, para auditoria e reprocessamento no Octave.
+## Nova coleta: sequência
 
-## Pastas
+1. **Ambiente.** Exige UR entre **40 e 60 %** e temperatura do protótipo entre **23 e 25 °C**. Os valores podem vir de uma leitura de até 10 min na pasta TEMUR ou ser digitados do visor do termo-higrômetro. Fora da faixa, você escolhe: reler, continuar com o desvio registrado ou encerrar.
+2. **Checklist do dia da coleta.** Itens editáveis em `P.checklist`.
+3. **Aclimatação.** O programa pergunta se o participante está aclimatado.
+4. **Participante.** Nome, data de nascimento e sexo (**F** = feminino, **M** = masculino). Gera o código e cria as subpastas da coleta.
+5. **Biometria.** Peso e altura; o IMC é calculado.
+6. **Sinais vitais.** PAS, PAD, FC, FR, SpO2, temperatura corporal e local/método. Os campos são editáveis em `config_propom.m`, e Enter em branco registra "não medido".
+7. **Questionário de autodeclaração de cognição.** Pergunta se foi respondido, importa o CSV de `ANAMNESE\QUESTIONARIOS` (você escolhe o arquivo e a resposta) e abre um campo de anotação.
+8. **Preparação.** Confirma que o participante foi orientado e que o posicionamento foi checado.
+9. **Captura.** Time-lapse de 10 s com bipe: 5 imagens de olhos abertos, depois 5 de olhos fechados. Em seguida pergunta se deseja mais alguma tomada.
 
+O registro é gravado a cada etapa. Se algo travar no meio, o que já foi digitado fica salvo.
+
+## Processamento: o que acontece
+
+1. **Conversão JPG → CSV.** Se `TERMOCSV\<código>` estiver vazia, os JPGs de `TERMOJPG\<código>` são convertidos pelo **Conversor JPG-CSV UTi320E** (`uti320e_jpg2csv`). O CSV gerado é idêntico ao do software da UNI-T.
+   - O conversor é procurado na pasta `conversor-jpg-csv-uti320e*` ao lado do PROPOM. Para usar outro local, preencha `P.pasta_conversor` em `config_propom.m`.
+   - Os parâmetros gravados pela câmera (emissividade, distância, firmware) ficam em `TERMOCSV\<código>\metadados_conversao.csv`.
+   - Alternativa: converta na página do conversor e salve os CSVs em `TERMOCSV\<código>`.
+2. **Associação.** Os CSVs são associados às capturas pela ordem do nome do arquivo, e o programa pede sua confirmação.
+3. As ROIs 3 × 3 são processadas para **OD e OE**.
+4. UR e temperatura são calculadas **no momento de cada imagem**, como a média da leitura imediatamente anterior e da posterior. Exemplo: 10:00 → 40 % e 10:10 → 41 %; uma imagem às 10:06 fica com 40,5 %.
+   - Para usar interpolação linear, mude `P.temur_metodo` para `'linear'`.
+   - Sem leitura posterior, a célula fica em branco; o programa não extrapola. Por isso, exporte o CSV do Govee **depois** da coleta.
+5. Relatórios em `RESULTADOS\<código>\`:
+   - `relatorio_parcial_fisiologico_<código>.pdf`: checklist, biometria, sinais vitais e questionário.
+   - `relatorio_parcial_ambiental_<código>.pdf`: checagem inicial, gráfico de UR e T com as faixas e o instante de cada imagem, e o valor no momento de cada imagem.
+   - `relatorio_parcial_termico_<código>.pdf`: imagens com a ROI marcada e as 7 medidas da ROI para OD e OE (média ± DP das 5 imagens de cada condição).
+   - `relatorio_completo_<código>.pdf`: as três páginas acima juntas. Usa o Ghostscript que já vem com o Octave para Windows.
+6. As tabelas consolidadas são reconstruídas. Reprocessar uma coleta não duplica linhas.
+
+## Lateralidade
+
+O participante fica **de frente** para a câmera, então o **olho direito (OD) aparece à esquerda da imagem**. Todos os pontos, máscaras, colunas e relatórios usam a lateralidade do participante (OD/OE). Só troque `P.espelhamento` para `'espelhada'` se a câmera estiver com espelhamento ligado.
+
+## Seleção da ROI (resumo)
+
+1. **Pontos de referência.** Máscara do visor, ápice do dorso nasal e endocantos OD e OE.
+2. **Região orbital.** Elipse de 40 × 35 mm ancorada no endocanto e orientada pelo eixo intercantal. Ela não depende da abertura palpebral.
+3. **Quadrantes.** A órbita é dividida em quatro quadrantes que acompanham a inclinação da cabeça. A pele elegível é o quadrante superior medial.
+4. **Seleção da janela.** Entre todas as janelas 3 × 3 inteiramente elegíveis, vale a de maior temperatura média.
+5. **Medidas.** Máximo, mínimo, média, mediana, desvio padrão, variância e amplitude, sempre nos mesmos 9 pixels originais. Desvio padrão e variância são amostrais (n − 1).
+6. **Correção manual.** Use `pontos_manuais.csv` na pasta das imagens, com as colunas `arquivo,N_lin,N_col,OD_lin,OD_col,OE_lin,OE_col`.
+7. **Imagem de conferência.** Fica em `RESULTADOS\<código>\termico\conferencia\`:
+
+| Cor | O que marca |
+|---|---|
+| Amarelo | borda útil do visor |
+| Ciano | órbita |
+| Laranja | eixos dos quadrantes |
+| Verde | pele elegível |
+| Vermelho | ROI do OD |
+| Rosa | ROI do OE |
+| Magenta | ápice nasal |
+| Azul | endocantos |
+
+## Validação
+
+```octave
+propom_roi('dados', 'saida');  testes_propom_roi('dados', 'saida')
 ```
-index.html              o app
-nucleo/                 armazenamento, fluxo, estilo
-01-setup/               ambiente e teste de deriva
-02-cadastro/            critérios, histórico CID-10, medicações ATC
-03-questionarios/       CFQ, AD8-Brasil, tempos de aclimatação
-04-bioimpedancia/       leitura do PDF da Avanutri (pdf.js em vendor/, Apache-2.0)
-05-termografia/         conversor UTi320E e ROI periorbital
-06-bloco-marcia/        avaliações complementares (só laboratório)
-07-relatorio/           relatório do participante
-08-exportacao/          CSV de análise e backup JSON
-octave/ler_coleta.m     lê o CSV no GNU Octave
-dicionario_dados.csv    descrição de cada coluna do CSV (nível, CID-10, ATC)
-sw.js                   guarda o app para uso offline
-```
 
-## Questionários
+São 18 testes automáticos, cobrindo:
+- leitura e integridade das matrizes;
+- caso sintético com resposta conhecida;
+- recálculo das medidas a partir do CSV bruto;
+- lateralidade OD/OE;
+- média das leituras vizinhas do termo-higrômetro;
+- código pseudonimizado;
+- reprodutibilidade.
 
-- **CFQ** (25 itens, 0–4, total 0–100). Broadbent et al., 1982; adaptação brasileira de Paula et al., 2018 (Rev Bras Psiquiatr 40:312-315). Sem ponto de corte diagnóstico.
-- **AD8-Brasil** (8 itens; Sim = 1, Não e Não sei = 0; total 0–8; corte ≥ 3). Correia et al., 2011 (J Alzheimers Dis 27:177-185, DOI 10.3233/JAD-2011-100915).
+A pasta `dados` traz as 10 matrizes de exemplo. Nelas, a condição aberto/fechado é **suposta**.
 
-O relatório do participante traz o escore, a explicação da validação e as referências.
+## Pendências declaradas
 
-## Pendências antes da coleta oficial
-
-2. **ROI:** confirmar que a ROI 9×9 no quadrante superior medial bate com o script Octave do ProPOM; reprocessar os primeiros participantes no Octave.
-3. **Setup:** confirmar faixa ambiental e limite de deriva com o experimento `01_deriva_termica`.
-5. **Prazos** dos critérios marcados PROVISÓRIO.
-6. **ECG:** taxa de amostragem e formato de exportação do aparelho da UFRJ (mínimo 250 Hz, sinal bruto ou RR).
-7. **Reatividade vascular:** definir o processamento com a Márcia.
-
-© 2026 Rachel Ingrid Pereira da Rocha Jannuzzi. Todos os direitos reservados — ver [LICENSE](../LICENSE).
+- A classificação automática de olho aberto/fechado é exploratória. A classe sai como `indeterminado` até ser calibrada com rótulos confiáveis.
+- O horário de cada imagem vem do relógio do computador no bipe do time-lapse. Mantenha o computador e o celular do Govee sincronizados.
