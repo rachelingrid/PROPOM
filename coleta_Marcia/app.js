@@ -20,15 +20,19 @@
     function abrir() {
       if (con) return Promise.resolve(con);
       return new Promise(function (ok, er) {
-        var r = indexedDB.open('marcia_coleta', 1);
-        r.onupgradeneeded = function () { r.result.createObjectStore('sessoes', { keyPath: 'id' }); };
+        var r = indexedDB.open('marcia_coleta', 2);
+        r.onupgradeneeded = function () {
+          var d = r.result;
+          if (!d.objectStoreNames.contains('sessoes')) d.createObjectStore('sessoes', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('matrizes')) d.createObjectStore('matrizes', { keyPath: 'id' }).createIndex('sessao_id', 'sessao_id');
+        };
         r.onsuccess = function () { con = r.result; ok(con); }; r.onerror = function () { er(r.error); };
       });
     }
-    function op(modo, fn) {
+    function op(modo, fn, loja) {
       return abrir().then(function (d) {
         return new Promise(function (ok, er) {
-          var tx = d.transaction('sessoes', modo), q = fn(tx.objectStore('sessoes')), res;
+          var tx = d.transaction(loja || 'sessoes', modo), q = fn(tx.objectStore(loja || 'sessoes')), res;
           if (q) q.onsuccess = function () { res = q.result; };
           tx.oncomplete = function () { ok(res); }; tx.onerror = function () { er(tx.error); };
         });
@@ -37,7 +41,9 @@
     return {
       salvar: function (o) { return op('readwrite', function (st) { return st.put(o); }); },
       obter: function (id) { return op('readonly', function (st) { return st.get(id); }); },
-      todas: function () { return op('readonly', function (st) { return st.getAll(); }); }
+      todas: function () { return op('readonly', function (st) { return st.getAll(); }); },
+      salvarMatriz: function (o) { return op('readwrite', function (st) { return st.put(o); }, 'matrizes'); },
+      matrizes: function (sid) { return op('readonly', function (st) { return st.index('sessao_id').getAll(sid); }, 'matrizes'); }
     };
   })();
 
@@ -96,7 +102,7 @@
   function cabecalho(n) {
     var a = s && s.aclim_inicio ? Math.floor((Date.now() - new Date(s.aclim_inicio)) / 1000) : null;
     return '<ol class="passos">' + ETAPAS.map(function (t, i) { return '<li class="' + (i === n ? 'atual' : i < n ? 'feito' : '') + '">' + t + '</li>'; }).join('') + '</ol>' +
-      '<div class="barra"><span class="etiqueta">FASE ' + esc(s.fase) + (s.codigo ? ' · ' + esc(s.codigo) : '') + '</span>' +
+      '<div class="barra"><span class="etiqueta">' + esc(s.codigo) + '</span>' +
       '<span class="aclim">Aclimatação: <b id="aclimT">' + (a === null ? 'não iniciada' : mmss(a)) + '</b></span></div>';
   }
   function tela(n, corpo, depois) {
@@ -121,27 +127,27 @@
       ss.sort(function (a, b) { return (b.inicio || '').localeCompare(a.inicio || ''); });
       app.innerHTML = '<h1>Coleta — Envelhecimento Fisiológico</h1>' +
         '<p class="sub">Termografia Infravermelha como Ferramenta de Estudo do Envelhecimento Fisiológico · PEB/COPPE/UFRJ</p>' +
-        '<h2>Nova sessão</h2><div class="linha"><label>Fase<select id="fase"><option>1</option><option>2</option><option>3</option></select></label>' +
-        '<label>Avaliador<input id="avaliador"></label><label>Código (fases 2 e 3)<input id="codAnt" placeholder="EF-AAMM-XXXX"></label></div>' +
+        '<h2>Nova sessão</h2><div class="linha"><label>Avaliador<input id="avaliador"></label><label>Código anterior (se já participou)<input id="codAnt" placeholder="EF-AAMM-XXXX"></label></div>' +
         '<div class="botoes"><button id="nova" class="grande">Iniciar — participante chegou</button></div>' +
         '<h2>Sessões neste aparelho (' + ss.length + ')</h2>' +
-        (ss.length ? '<table class="lista"><tr><th>Início</th><th>Código</th><th>Fase</th><th>Situação</th><th></th></tr>' + ss.slice(0, 40).map(function (x) {
-          return '<tr><td>' + esc((x.inicio || '').slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(x.codigo) + '</td><td>' + esc(x.fase) + '</td><td>' + (x.concluida ? 'concluída' : 'em andamento') + '</td><td><button data-abrir="' + x.id + '">Abrir</button></td></tr>';
+        (ss.length ? '<table class="lista"><tr><th>Início</th><th>Código</th><th>Situação</th><th></th></tr>' + ss.slice(0, 40).map(function (x) {
+          return '<tr><td>' + esc((x.inicio || '').slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(x.codigo) + '</td><td>' + (x.concluida ? 'concluída' : 'em andamento') + '</td><td><button data-abrir="' + x.id + '">Abrir</button></td></tr>';
         }).join('') + '</table>' : '<p class="sub">Nenhuma sessão ainda.</p>') +
-        '<h2>Exportação</h2><div class="botoes"><button id="csv">Exportar CSV para análise</button><button id="json">Backup completo (JSON)</button>' +
+        '<h2>Exportação</h2><div class="botoes"><button id="csv">Exportar CSV para análise</button><button id="csvRoi">Exportar ROIs por imagem (CSV)</button><button id="json">Backup completo (JSON)</button>' +
         '<label class="botao">Restaurar backup<input id="rest" type="file" accept=".json" hidden></label></div>' +
         '<div class="aviso-dados"><p><strong>Os dados ficam só neste aparelho e neste navegador.</strong> Use sempre o mesmo aparelho. Para levar a outro aparelho: Backup completo aqui e Restaurar backup no outro. Faça o backup ao fim de cada dia.</p>' +
         '<p class="nota">O CSV não contém nome, endereço, telefones, e-mail nem data de nascimento. O JSON contém tudo: guarde em local seguro e nunca envie ao GitHub.</p></div>';
       $('#nova').onclick = function () {
         var ant = $('#codAnt').value.trim().toUpperCase(), base = ant ? ss.filter(function (x) { return x.codigo === ant; }).sort(function (a, b) { return (b.inicio || '').localeCompare(a.inicio || ''); })[0] : null;
         if (ant && !base) { alert('Código não encontrado neste aparelho.'); return; }
-        s = { id: 'M' + Date.now().toString(36), versao_app: 1, fase: $('#fase').value, avaliador: $('#avaliador').value, inicio: new Date().toISOString(),
+        s = { id: 'M' + Date.now().toString(36), versao_app: 2, avaliador: $('#avaliador').value, inicio: new Date().toISOString(),
               codigo: base ? base.codigo : codigo(), ident: base ? JSON.parse(JSON.stringify(base.ident)) : {}, vol: base ? JSON.parse(JSON.stringify(base.vol)) : {},
-              amb: {}, saude: {}, prep: {}, exames: {}, bia: {}, meem: {}, img: {}, etapa: 0 };
+              amb: {}, saude: {}, prep: {}, exames: {}, bia: {}, meem: {}, img: { series: {} }, etapa: 0 };
         salvar().then(ambiente);
       };
       app.querySelectorAll('[data-abrir]').forEach(function (b) { b.onclick = function () { db.obter(b.getAttribute('data-abrir')).then(function (x) { s = x; FLUXO[s.etapa || 0](); }); }; });
       $('#csv').onclick = function () { baixar('envelhecimento_coleta_' + carimbo() + '.csv', csv(ss), 'text/csv;charset=utf-8'); };
+      $('#csvRoi').onclick = function () { baixar('envelhecimento_rois_' + carimbo() + '.csv', csvRois(ss), 'text/csv;charset=utf-8'); };
       $('#json').onclick = function () { baixar('envelhecimento_backup_' + carimbo() + '.json', JSON.stringify({ formato: 'marcia-coleta-backup', versao: 1, gerado_em: new Date().toISOString(), sessoes: ss }), 'application/json'); };
       $('#rest').onchange = function (e) {
         var f = e.target.files[0]; if (!f) return;
@@ -254,58 +260,243 @@
       function () {
         function tot() { var t = 0; app.querySelectorAll('.marcas input:checked').forEach(function () { t++; }); $('#meemT').textContent = t; }
         app.querySelectorAll('.marcas input').forEach(function (c) { c.addEventListener('change', tot); }); tot();
-        ligar(exames, function () { s.etapa = 6; salvar().then(imagens); }, m);
+        ligar(exames, function () {
+          s.etapa = 6; salvar();
+          dialogo('<h2>Mini Exame do Estado Mental</h2><p class="escore-grande">' + escoreMeem(s) + ' / 30</p>' + dominiosMeem(s), imagens);
+          return false;
+        }, m);
       });
   }
 
+  function dialogo(html, depois) {
+    var fundo = document.createElement('div'); fundo.className = 'dialogo-fundo';
+    fundo.innerHTML = '<div class="dialogo" role="dialog" aria-modal="true">' + html + '<div class="botoes"><button class="grande" id="dlgOk">OK</button></div></div>';
+    document.body.appendChild(fundo); fundo.querySelector('#dlgOk').focus();
+    fundo.querySelector('#dlgOk').onclick = function () { fundo.remove(); if (depois) depois(); };
+  }
+  function dominiosMeem(x) {
+    return '<table>' + F.MEEM.map(function (d) { var t = 0; d.itens.forEach(function (i) { if (x.meem[i.id]) t++; }); return '<tr><th>' + d.dominio + '</th><td>' + t + ' / ' + d.itens.length + '</td></tr>'; }).join('') + '</table>';
+  }
+
   // ---------------- 7. Imagens térmicas ----------------
-  function imagens() {
-    var g = s.img;
-    tela(6, '<h2>Coleta de imagens térmicas</h2>' +
-      '<div class="linha">' + campo({ id: 'img_horario', rotulo: 'Horário', tipo: 'time' }, g) + campo({ id: 'img_temp_sala', rotulo: 'Temp. sala (°C)', tipo: 'number' }, g) + campo({ id: 'img_ur', rotulo: 'UR (%)', tipo: 'number' }, g) + '</div>' +
-      '<table class="regioes"><tr><th>Região</th><th>R1</th><th>R2</th><th>R3</th></tr>' + F.IMAGENS.map(function (r) {
-        return '<tr><td>' + esc(r.rotulo) + '</td>' + F.REPETICOES.map(function (k) { return '<td><input type="checkbox" name="' + r.id + '_' + k + '"' + (g[r.id + '_' + k] ? ' checked' : '') + '></td>'; }).join('') + '</tr>';
-      }).join('') + '</table>' +
-      '<h3>Mãos — antes e depois da compressão (manguito no braço esquerdo, 2 min)</h3>' +
-      '<table class="regioes"><tr><th></th><th>R1</th><th>R2</th><th>R3</th></tr>' + [['img_maos_pre', 'Mãos antes da compressão'], ['img_maos_pos', 'Mãos após liberar o manguito']].map(function (r) {
-        return '<tr><td>' + r[1] + '</td>' + F.REPETICOES.map(function (k) { return '<td><input type="checkbox" name="' + r[0] + '_' + k + '"' + (g[r[0] + '_' + k] ? ' checked' : '') + '></td>'; }).join('') + '</tr>';
-      }).join('') + '</table>' +
-      campo({ id: 'oclusao_pressao', rotulo: 'Pressão do manguito (mmHg)', tipo: 'number' }, g) +
-      '<div class="crono"><span id="ocl">' + mmss(F.OCLUSAO_S) + '</span></div><div class="botoes"><button id="oclIni">Inflar manguito — iniciar 2 min</button></div>' +
-      '<p class="nota" id="oclInf">' + (g.oclusao_inicio ? 'Oclusão iniciada às ' + esc(g.oclusao_inicio.slice(11, 19)) + (g.oclusao_fim ? ', liberada às ' + esc(g.oclusao_fim.slice(11, 19)) : '') : '') + '</p>' +
-      campo({ id: 'img_obs', rotulo: 'Observações', tipo: 'textarea' }, g) + navegacao(null, null, 'Concluir coleta'),
-      function () {
-        if (!g.img_horario) app.querySelector('[name=img_horario]').value = new Date().toTimeString().slice(0, 5);
-        if (g.img_temp_sala === undefined && s.amb.temp_sala !== '') { app.querySelector('[name=img_temp_sala]').value = s.amb.temp_sala; app.querySelector('[name=img_ur]').value = s.amb.ur; }
-        $('#oclIni').onclick = function () {
-          ler(g); g.oclusao_inicio = new Date().toISOString(); delete g.oclusao_fim; salvar();
-          if (s.aclim_inicio && !s.aclim_tempo_s) s.aclim_tempo_s = Math.round((Date.now() - new Date(s.aclim_inicio)) / 1000);
-          clearInterval(oclusaoTimer);
-          oclusaoTimer = setInterval(function () {
-            var rest = F.OCLUSAO_S - (Date.now() - new Date(g.oclusao_inicio)) / 1000, e = $('#ocl'); if (!e) { clearInterval(oclusaoTimer); return; }
-            e.textContent = mmss(rest);
-            if (rest <= 0) { clearInterval(oclusaoTimer); g.oclusao_fim = new Date().toISOString(); salvar(); e.textContent = 'LIBERAR O MANGUITO'; $('#oclInf').textContent = 'Oclusão de ' + F.OCLUSAO_S + ' s concluída. Libere e faça as imagens das mãos.'; if (navigator.vibrate) navigator.vibrate([400, 200, 400]); }
-          }, 250);
-        };
-        ligar(meem, function () {
-          if (s.aclim_inicio && !s.aclim_tempo_s) s.aclim_tempo_s = Math.round((Date.now() - new Date(s.aclim_inicio)) / 1000);
-          s.concluida = true; s.etapa = 7; salvar().then(resumo);
-        }, g);
+  // Cada série: carregar os JPG da UTi320E → matriz (°C) → ROI automática → métricas.
+  // Matrizes ficam no aparelho (loja "matrizes"); a sessão guarda só ROIs e métricas.
+  var CORES_ROI = ['#00e5ff', '#7CFC00', '#ff4fd8', '#ffd400', '#ff7a00', '#ffffff'];
+
+  function regioesDaSerie(q) {
+    return { bracos: ['braco_D', 'braco_E'], pernas: q.vista === 'AP' ? ['coxa_D', 'coxa_E'] : ['perna_D', 'perna_E'],
+             maos: ['ponta_E', 'mcp_E', 'radial_E', 'ponta_D', 'mcp_D', 'radial_D'], face: ['od', 'oe'] }[q.tipo];
+  }
+  function lerJPGs(files) {
+    return Promise.all(files.map(function (f) { return f.arrayBuffer(); })).then(function (bufs) {
+      return bufs.map(function (b, i) {
+        try { return { T: Float32Array.from(ConversorUTi320E.converter(b).temperaturas), meta: ConversorUTi320E.converter(b).meta, nome: files[i].name }; }
+        catch (er) { throw new Error(files[i].name + ': ' + er.message + ' — use o JPG original da câmera'); }
       });
+    });
+  }
+  function guardarMatrizes(serie, lidas) {
+    return Promise.all(lidas.map(function (x, i) { return db.salvarMatriz({ id: s.id + '_' + serie + '_' + i, sessao_id: s.id, serie: serie, ordem: i, arquivo: x.nome, dados: x.T, meta: x.meta }); }));
+  }
+  function marcasDe(res) { return Object.keys(res.regioes).map(function (k, i) { return { roi: res.regioes[k].roi, cor: CORES_ROI[i % CORES_ROI.length], rotulo: k }; }); }
+  function tabelaSerie(med) {
+    var ks = Object.keys(med); if (!ks.length) return '<p class="alerta">Nenhuma ROI encontrada.</p>';
+    return '<table><tr><th>ROI (média das imagens)</th>' + MARCIA.seg.NOMES.map(function (m) { return '<th>' + m + '</th>'; }).join('') + '</tr>' +
+      ks.map(function (k) { return '<tr><th>' + esc(MARCIA.analise.rotulo(k)) + '</th>' + MARCIA.seg.NOMES.map(function (m) { return '<td>' + med[k][m].toFixed(m === 'variancia' ? 3 : 2) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  }
+
+  function imagens() {
+    var g = s.img; g.series = g.series || {};
+    var html = '<h2>Imagens térmicas</h2>' +
+      '<div class="linha">' + campo({ id: 'img_horario', rotulo: 'Horário', tipo: 'time' }, g) + campo({ id: 'img_temp_sala', rotulo: 'Temp. sala (°C)', tipo: 'number' }, g) + campo({ id: 'img_ur', rotulo: 'UR (%)', tipo: 'number' }, g) + '</div>' +
+      '<label>Na imagem, a mão ESQUERDA do participante fica do lado:<select name="lado_esq_img"><option value="esq"' + (g.lado_esq_img !== 'dir' ? ' selected' : '') + '>esquerdo da imagem (mãos de dorso para a câmera)</option><option value="dir"' + (g.lado_esq_img === 'dir' ? ' selected' : '') + '>direito da imagem (palmas para a câmera)</option></select></label>' +
+      '<p class="nota">Todas as ROIs são encontradas automaticamente na matriz térmica. Confira o desenho de cada série; os alertas indicam quando o algoritmo não teve segurança.</p>';
+    F.SERIES.forEach(function (q) {
+      html += '<section class="serie"><h3>' + esc(q.rotulo) + ' <span class="cod">' + esc(q.regiao) + '</span></h3>' +
+        '<label class="botao">Carregar ' + q.n + ' imagens<input type="file" data-serie="' + q.id + '" accept=".jpg,.jpeg,image/jpeg" multiple hidden></label>' +
+        '<div id="res_' + q.id + '"></div></section>';
+    });
+    var R = F.REATIVIDADE, cfg = (g.reat && g.reat.cfg) || JSON.parse(JSON.stringify(MARCIA.reatividade.PADRAO));
+    html += '<section class="serie"><h3>Reatividade vascular <span class="cod">' + R.n + ' imagens · manguito no braço esquerdo</span></h3>' +
+      '<p class="nota">POP: repouso → manguito a ' + cfg.pressao_mmhg + ' mmHg → imagens a cada 30 s durante a oclusão (2 min) → abertura do manguito → imagens a cada 30 s na recuperação. ' +
+      'As imagens são ordenadas pelo nome do arquivo e o tempo de cada uma sai do protocolo abaixo (o JPG não grava a hora).</p>' +
+      '<div class="linha"><label>Intervalo entre imagens (s)<input type="number" id="r_int" value="' + cfg.intervalo_s + '"></label><label>Imagens em repouso<input type="number" id="r_rep" value="' + cfg.n_repouso + '"></label>' +
+      '<label>Oclusão (s)<input type="number" id="r_oc" value="' + cfg.oclusao_s + '"></label><label>Pressão (mmHg)<input type="number" id="r_p" value="' + cfg.pressao_mmhg + '"></label></div>' +
+      '<div class="crono"><span id="ocl">' + mmss(cfg.oclusao_s) + '</span></div><div class="botoes"><button id="oclIni">Inflar manguito — iniciar cronômetro</button></div><p class="nota" id="oclInf"></p>' +
+      '<label class="botao">Carregar ' + R.n + ' imagens da reatividade<input type="file" id="reatArq" accept=".jpg,.jpeg,image/jpeg" multiple hidden></label><div id="res_reat"></div></section>' +
+      campo({ id: 'img_obs', rotulo: 'Observações', tipo: 'textarea' }, g) + navegacao(null, null, 'Concluir coleta');
+
+    tela(6, html, function () {
+      if (!g.img_horario) app.querySelector('[name=img_horario]').value = new Date().toTimeString().slice(0, 5);
+      if (g.img_temp_sala === undefined && s.amb.temp_sala !== '') { app.querySelector('[name=img_temp_sala]').value = s.amb.temp_sala; app.querySelector('[name=img_ur]').value = s.amb.ur; }
+      var mats = {};
+      function ladoEsq() { return app.querySelector('[name=lado_esq_img]').value; }
+
+      function mostrarSerie(q) {
+        var d = g.series[q.id], box = $('#res_' + q.id); if (!d) { box.innerHTML = ''; return; }
+        var al = [];
+        d.res.forEach(function (r, i) { r.alertas.forEach(function (a) { al.push('imagem ' + (i + 1) + ': ' + a); }); });
+        box.innerHTML = '<p class="nota">' + d.arquivos.length + ' imagens: ' + esc(d.arquivos.join(', ')) + (d.arquivos.length !== q.n ? ' — <span class="alerta">esperadas ' + q.n + '</span>' : '') + '</p>' +
+          '<div class="miniaturas" id="mini_' + q.id + '"></div>' + (al.length ? '<p class="alerta">' + al.map(esc).join('<br>') + '</p>' : '') + tabelaSerie(MARCIA.analise.mediaSerie(d.res));
+        var M = mats[q.id]; if (!M) return;
+        M.forEach(function (T, i) { var cv = MARCIA.desenho.imagem(T, marcasDe(d.res[i]), d.res[i].linhas, 1); cv.className = 'mini'; $('#mini_' + q.id).appendChild(cv); });
+      }
+      function processarSerie(q, T) { return MARCIA.analise.imagem(q.tipo, T, { vista: q.vista, ladoEsqImg: ladoEsq() }); }
+
+      F.SERIES.forEach(function (q) { mostrarSerie(q); });
+      app.querySelectorAll('[data-serie]').forEach(function (inp) {
+        inp.onchange = function (ev) {
+          var q = F.SERIES.filter(function (x) { return x.id === inp.getAttribute('data-serie'); })[0];
+          var fs = Array.prototype.slice.call(ev.target.files).sort(function (a, b) { return a.name.localeCompare(b.name); });
+          if (!fs.length) return;
+          $('#res_' + q.id).innerHTML = '<p class="nota">Processando…</p>';
+          lerJPGs(fs).then(function (lidas) {
+            mats[q.id] = lidas.map(function (x) { return x.T; });
+            g.series[q.id] = { arquivos: fs.map(function (f) { return f.name; }), lado_esq_img: ladoEsq(),
+              res: lidas.map(function (x) { var r = processarSerie(q, x.T); return { regioes: r.regioes, alertas: r.alertas, linhas: r.linhas }; }) };
+            return guardarMatrizes(q.id, lidas);
+          }).then(function () { ler(g); salvar(); mostrarSerie(q); })
+            .catch(function (er) { $('#res_' + q.id).innerHTML = '<p class="alerta">' + esc(er.message) + '</p>'; });
+        };
+      });
+
+      // ----- reatividade vascular -----
+      function lerCfg() { return { intervalo_s: Number($('#r_int').value) || 30, n_repouso: Number($('#r_rep').value) || 1, oclusao_s: Number($('#r_oc').value) || 120, pressao_mmhg: Number($('#r_p').value) || 200 }; }
+      function mostrarReat() {
+        var re = g.reat, box = $('#res_reat'); if (!re) { box.innerHTML = ''; return; }
+        var al = []; re.res.forEach(function (r, i) { r.alertas.forEach(function (a) { al.push('imagem ' + (i + 1) + ': ' + a); }); });
+        var cv = MARCIA.reatividade.grafico(seriesReat(re), re.cfg, 'Reatividade vascular — ' + s.codigo); cv.className = 'grafico';
+        box.innerHTML = '<p class="nota">' + re.arquivos.length + ' imagens (' + re.cron.filter(function (c) { return c.fase === 'repouso'; }).length + ' repouso, ' +
+          re.cron.filter(function (c) { return c.fase === 'oclusao'; }).length + ' oclusão, ' + re.cron.filter(function (c) { return c.fase === 'recuperacao'; }).length + ' recuperação até ' +
+          mmss(re.cron[re.cron.length - 1].t - re.cfg.oclusao_s) + ' após a abertura)' + (re.arquivos.length !== F.REATIVIDADE.n ? ' — <span class="alerta">esperadas ' + F.REATIVIDADE.n + '</span>' : '') + '</p>' +
+          (al.length ? '<details><summary class="alerta">' + al.length + ' alerta(s) de ROI</summary><p class="nota">' + al.map(esc).join('<br>') + '</p></details>' : '') +
+          '<div id="graf"></div>' + tabelaIndices(re.indices) + '<div class="miniaturas" id="mini_reat"></div>';
+        $('#graf').appendChild(cv);
+        var M = mats.reat; if (M) [0, re.cfg.n_repouso + Math.round(re.cfg.oclusao_s / re.cfg.intervalo_s) - 1, M.length - 1].forEach(function (i) {
+          if (!M[i]) return; var c = MARCIA.desenho.imagem(M[i], marcasDe(re.res[i]), [], 1); c.className = 'mini'; c.title = 'imagem ' + (i + 1); $('#mini_reat').appendChild(c);
+        });
+      }
+      mostrarReat();
+      $('#reatArq').onchange = function (ev) {
+        var fs = Array.prototype.slice.call(ev.target.files).sort(function (a, b) { return a.name.localeCompare(b.name); });
+        if (!fs.length) return;
+        $('#res_reat').innerHTML = '<p class="nota">Processando ' + fs.length + ' imagens…</p>';
+        var cfg2 = lerCfg();
+        setTimeout(function () {
+          lerJPGs(fs).then(function (lidas) {
+            mats.reat = lidas.map(function (x) { return x.T; });
+            var cron = MARCIA.reatividade.cronograma(lidas.length, cfg2);
+            var res = lidas.map(function (x) { var r = MARCIA.analise.imagem('maos', x.T, { ladoEsqImg: ladoEsq() }); return { regioes: r.regioes, alertas: r.alertas }; });
+            g.reat = { cfg: cfg2, lado_esq_img: ladoEsq(), arquivos: fs.map(function (f) { return f.name; }), cron: cron, res: res };
+            g.reat.indices = indicesReat(g.reat);
+            return guardarMatrizes('reatividade', lidas);
+          }).then(function () { ler(g); salvar(); mostrarReat(); })
+            .catch(function (er) { $('#res_reat').innerHTML = '<p class="alerta">' + esc(er.message) + '</p>'; });
+        }, 30);
+      };
+      $('#oclIni').onclick = function () {
+        var c = lerCfg(); g.oclusao_inicio = new Date().toISOString(); delete g.oclusao_fim; salvar();
+        if (s.aclim_inicio && !s.aclim_tempo_s) s.aclim_tempo_s = Math.round((Date.now() - new Date(s.aclim_inicio)) / 1000);
+        clearInterval(oclusaoTimer);
+        oclusaoTimer = setInterval(function () {
+          var dec = (Date.now() - new Date(g.oclusao_inicio)) / 1000, rest = c.oclusao_s - dec, e = $('#ocl'); if (!e) { clearInterval(oclusaoTimer); return; }
+          var prox = c.intervalo_s - (dec % c.intervalo_s);
+          if (rest > 0) { e.textContent = mmss(rest); $('#oclInf').textContent = 'Próxima imagem em ' + Math.ceil(prox) + ' s'; }
+          else {
+            if (!g.oclusao_fim) { g.oclusao_fim = new Date().toISOString(); salvar(); if (navigator.vibrate) navigator.vibrate([400, 200, 400]); }
+            e.textContent = 'ABRIR O MANGUITO · recuperação ' + mmss(-rest); $('#oclInf').textContent = 'Próxima imagem em ' + Math.ceil(prox) + ' s';
+          }
+        }, 250);
+      };
+      ligar(meem, function () {
+        if (s.aclim_inicio && !s.aclim_tempo_s) s.aclim_tempo_s = Math.round((Date.now() - new Date(s.aclim_inicio)) / 1000);
+        clearInterval(oclusaoTimer); s.concluida = true; s.etapa = 7; salvar().then(resumo);
+      }, g);
+    });
+  }
+
+  /** Séries temporais (média da ROI) por ROI e braço: chave <roi>_<ocluida|livre>. */
+  function seriesReat(re) {
+    var out = {};
+    ['ponta', 'mcp', 'radial'].forEach(function (k) {
+      [['E', 'ocluida'], ['D', 'livre']].forEach(function (l) {
+        out[k + '_' + l[1]] = re.res.map(function (r, i) { var x = r.regioes[k + '_' + l[0]]; return { t: re.cron[i].t, fase: re.cron[i].fase, v: x && x.met ? x.met.media : null }; });
+      });
+    });
+    return out;
+  }
+  function indicesReat(re) {
+    var sr = seriesReat(re), out = {};
+    Object.keys(sr).forEach(function (k) { var p = k.split('_'); out[p[0] + '_' + (p[1] === 'ocluida' ? 'E' : 'D')] = MARCIA.reatividade.indices(sr[k], re.cfg); });
+    return out;
+  }
+  function tabelaIndices(ix) {
+    var I = MARCIA.reatividade.INDICES, nomes = { basal: 'Basal', fim_oclusao: 'Fim da oclusão', delta_oclusao: 'Δ oclusão', pico_pos: 'Pico pós', t_pico_s: 'Tempo até o pico (s)',
+      rebote: 'Rebote', ultrapassagem: 'Ultrapassagem', final: 'Final', recuperacao_final: 'Recuperação final', auc_pos: 'Área pós (°C·min)' };
+    var cols = [['ponta_E', 'Ponta E (ocl.)'], ['ponta_D', 'Ponta D (livre)'], ['mcp_E', 'MCF E (ocl.)'], ['mcp_D', 'MCF D (livre)'], ['radial_E', 'Radial E (ocl.)'], ['radial_D', 'Radial D (livre)']];
+    return '<div class="rolar"><table><tr><th>Índice</th>' + cols.map(function (c) { return '<th>' + c[1] + '</th>'; }).join('') + '</tr>' +
+      I.map(function (i) { return '<tr><th>' + nomes[i] + '</th>' + cols.map(function (c) { var v = ix[c[0]] && ix[c[0]][i]; return '<td>' + (v === undefined ? '—' : (i === 't_pico_s' ? v : v.toFixed(2))) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '</table></div><p class="nota">Braço esquerdo = com compressão (ocl.); direito = sem compressão (livre, resposta autonômica). Valores em °C sobre a média de cada ROI 3x3.</p>';
+  }
+
+  // ---------------- exportação das imagens: ZIP com matrizes CSV e ROIs ----------------
+  var COLS_ROI = ['codigo', 'sessao_id', 'serie', 'imagem', 'arquivo', 't_s', 'fase', 'regiao', 'x0', 'y0', 'w', 'h'].concat(MARCIA.seg.NOMES);
+  function linhasRoi(x) {
+    var L = [], g = x.img || {};
+    Object.keys(g.series || {}).forEach(function (sid) {
+      var d = g.series[sid];
+      d.res.forEach(function (r, i) { Object.keys(r.regioes).forEach(function (k) { L.push(linhaRoi(x, sid, i, d.arquivos[i], '', '', k, r.regioes[k])); }); });
+    });
+    if (g.reat) g.reat.res.forEach(function (r, i) { Object.keys(r.regioes).forEach(function (k) { L.push(linhaRoi(x, 'reatividade', i, g.reat.arquivos[i], g.reat.cron[i].t, g.reat.cron[i].fase, k, r.regioes[k])); }); });
+    return L;
+  }
+  function linhaRoi(x, serie, i, arq, t, fase, k, rg) {
+    var o = { codigo: x.codigo, sessao_id: x.id, serie: serie, imagem: i + 1, arquivo: arq, t_s: t, fase: fase, regiao: k };
+    if (rg.roi) { o.x0 = rg.roi.x0; o.y0 = rg.roi.y0; o.w = rg.roi.w; o.h = rg.roi.h; }
+    if (rg.met) MARCIA.seg.NOMES.forEach(function (m) { o[m] = rg.met[m]; });
+    return o;
+  }
+  function csvRois(ss) {
+    return '﻿' + [COLS_ROI.join(';')].concat([].concat.apply([], ss.map(linhasRoi)).map(function (o) { return COLS_ROI.map(function (c) { return cel(o[c]); }).join(';'); })).join('\n') + '\n';
+  }
+  function zipSessao(x) {
+    return db.matrizes(x.id).then(function (ms) {
+      ms.sort(function (a, b) { return a.serie === b.serie ? a.ordem - b.ordem : a.serie.localeCompare(b.serie); });
+      var u = ConversorUTi320E.utf8, arqs = [{ nome: x.codigo + '_rois.csv', dados: u(csvRois([x])) }];
+      ms.forEach(function (m) {
+        var linhas = [];
+        for (var y = 0; y < 240; y++) { var p = []; for (var c = 0; c < 320; c++) p.push(m.dados[y * 320 + c].toFixed(2)); linhas.push(p.join(',') + ','); }
+        arqs.push({ nome: m.serie + '/' + String(m.ordem + 1).padStart(2, '0') + '_' + m.arquivo.replace(/\.jpe?g$/i, '') + '.csv', dados: u(linhas.join('\n') + '\n') });
+      });
+      if (x.img && x.img.reat) {
+        var sr = seriesReat(x.img.reat), cab = ['imagem', 't_s', 'fase'].concat(Object.keys(sr)), lin = [cab.join(';')];
+        x.img.reat.cron.forEach(function (c, i) { lin.push([i + 1, c.t, c.fase].concat(Object.keys(sr).map(function (k) { return cel(sr[k][i].v); })).join(';')); });
+        arqs.push({ nome: x.codigo + '_reatividade_serie.csv', dados: u('﻿' + lin.join('\n') + '\n') });
+      }
+      return { n: ms.length, zip: ConversorUTi320E.criarZip(arqs) };
+    });
   }
 
   // ---------------- 8. Resumo ----------------
   function resumo() {
     var a = avaliar(s), e = s.exames, mt = escoreMeem(s);
     tela(7, '<h2>Resumo da sessão</h2>' + (a.textos.length ? '<p class="sinal">' + a.textos.map(esc).join('<br>') + '</p>' : '<p class="ok">Nenhum alerta.</p>') +
-      '<table><tr><th>Código</th><td>' + esc(s.codigo) + '</td><th>Fase</th><td>' + esc(s.fase) + '</td></tr>' +
-      '<tr><th>Idade</th><td>' + idade(s.ident.nascimento, s.inicio) + ' anos</td><th>Ambiente</th><td>' + esc(s.amb.temp_sala) + ' °C · ' + esc(s.amb.ur) + '% UR</td></tr>' +
-      '<tr><th>Aclimatação até as imagens</th><td>' + (s.aclim_tempo_s ? mmss(s.aclim_tempo_s) : '—') + '</td><th>MEEM</th><td>' + mt + ' / 30</td></tr>' +
+      '<table><tr><th>Código</th><td>' + esc(s.codigo) + '</td><th>Idade</th><td>' + idade(s.ident.nascimento, s.inicio) + ' anos</td></tr>' +
+      '<tr><th>Ambiente</th><td>' + esc(s.amb.temp_sala) + ' °C · ' + esc(s.amb.ur) + '% UR</td><th>Aclimatação até as imagens</th><td>' + (s.aclim_tempo_s ? mmss(s.aclim_tempo_s) : '—') + '</td></tr>' +
       '<tr><th>PA</th><td>' + esc(e.pas) + ' / ' + esc(e.pad) + ' mmHg</td><th>FC · SpO₂</th><td>' + esc(e.fc) + ' bpm · ' + esc(e.spo2) + ' %</td></tr>' +
-      '<tr><th>Preensão (máx.)</th><td>' + maxPreensao(e) + ' kgf</td><th>Água corporal total</th><td>' + esc(s.bia.bia_agua_total_l) + ' L</td></tr>' +
-      '<tr><th>Imagens marcadas</th><td colspan="3">' + contaImagens(s) + '</td></tr></table>' +
-      '<div class="botoes"><button id="voltar">Voltar</button><button id="fim" class="grande">Concluir</button></div>',
-      function () { $('#voltar').onclick = imagens; $('#fim').onclick = inicio; });
+      '<tr><th>Preensão (máx.)</th><td>' + maxPreensao(e) + ' kgf</td><th>MEEM</th><td>' + mt + ' / 30</td></tr>' +
+      '<tr><th>Água corporal total</th><td>' + esc(s.bia.bia_agua_total_l) + ' L</td><th>Imagens carregadas</th><td>' + contaImagens(s) + '</td></tr></table>' +
+      '<div id="grafRes"></div>' +
+      '<div class="botoes"><button id="voltar">Voltar</button><button id="zip">Baixar matrizes e ROIs (ZIP)</button><button id="fim" class="grande">Concluir</button></div><p class="nota" id="zipInf"></p>',
+      function () {
+        if (s.img && s.img.reat) { var cv = MARCIA.reatividade.grafico(seriesReat(s.img.reat), s.img.reat.cfg, 'Reatividade vascular — ' + s.codigo); cv.className = 'grafico'; $('#grafRes').appendChild(cv); }
+        $('#voltar').onclick = imagens; $('#fim').onclick = inicio;
+        $('#zip').onclick = function () {
+          $('#zipInf').textContent = 'Gerando…';
+          zipSessao(s).then(function (r) { baixar(s.codigo + '_imagens_' + carimbo() + '.zip', r.zip, 'application/zip'); $('#zipInf').textContent = r.n + ' matrizes em CSV + ROIs + série da reatividade.'; })
+            .catch(function (er) { $('#zipInf').textContent = 'Erro: ' + er.message; });
+        };
+      });
   }
 
   // ---------------- regras ----------------
@@ -322,14 +513,15 @@
   function escoreMeem(x) { var t = 0; F.MEEM.forEach(function (d) { d.itens.forEach(function (i) { if (x.meem && x.meem[i.id]) t++; }); }); return t; }
   function maxPreensao(e) { var v = [e.preensao_1, e.preensao_2, e.preensao_3].filter(function (k) { return k !== '' && k !== undefined; }); return v.length ? Math.max.apply(null, v) : ''; }
   function contaImagens(x) {
-    var g = x.img || {}, n = 0, t = 0;
-    F.IMAGENS.map(function (r) { return r.id; }).concat(['img_maos_pre', 'img_maos_pos']).forEach(function (id) { F.REPETICOES.forEach(function (k) { t++; if (g[id + '_' + k]) n++; }); });
+    var se = (x.img && x.img.series) || {}, n = 0, t = 0;
+    F.SERIES.forEach(function (q) { t += q.n; n += se[q.id] ? se[q.id].arquivos.length : 0; });
+    t += F.REATIVIDADE.n; n += x.img && x.img.reat ? x.img.reat.arquivos.length : 0;
     return n + ' de ' + t;
   }
 
   // ---------------- exportação ----------------
   function colunas() {
-    var c = ['codigo', 'sessao_id', 'fase', 'avaliador', 'data', 'hora', 'idade', 'tcle', 'amb_temp_sala_C', 'amb_ur_pct', 'aclim_inicio', 'aclim_ate_imagens_s'];
+    var c = ['codigo', 'sessao_id', 'avaliador', 'data', 'hora', 'idade', 'tcle', 'amb_temp_sala_C', 'amb_ur_pct', 'aclim_inicio', 'aclim_ate_imagens_s'];
     F.VOLUNTARIO.forEach(function (f) { c.push(f.id); });
     F.HISTORICO.forEach(function (f) { c.push(f.id); });
     F.SINTOMAS.forEach(function (g) { g.itens.forEach(function (i) { c.push(i.id); }); }); c.push('sint_dor_outro');
@@ -340,14 +532,16 @@
     PROPOM.bioimpedancia.CAMPOS.forEach(function (f) { c.push(f.id); }); c.push('bia_arquivo');
     F.MEEM.forEach(function (d) { d.itens.forEach(function (i) { c.push(i.id); }); });
     c.push('meem_orient_temporal', 'meem_orient_espacial', 'meem_memoria_imediata', 'meem_atencao_calculo', 'meem_evocacao', 'meem_linguagem', 'meem_total');
-    c.push('img_horario', 'img_temp_sala', 'img_ur');
-    F.IMAGENS.map(function (r) { return r.id; }).concat(['img_maos_pre', 'img_maos_pos']).forEach(function (id) { F.REPETICOES.forEach(function (k) { c.push(id + '_' + k); }); });
-    c.push('oclusao_pressao', 'oclusao_inicio', 'oclusao_fim', 'oclusao_duracao_s', 'img_obs');
+    c.push('img_horario', 'img_temp_sala', 'img_ur', 'lado_mao_esq_imagem');
+    F.SERIES.forEach(function (q) { c.push(q.id + '_n_imagens'); regioesDaSerie(q).forEach(function (rg) { MARCIA.seg.NOMES.forEach(function (m) { c.push(q.id + '_' + rg + '_' + m); }); }); });
+    c.push('reat_n_imagens', 'reat_intervalo_s', 'reat_n_repouso', 'reat_oclusao_s', 'reat_pressao_mmhg', 'oclusao_inicio', 'oclusao_fim', 'oclusao_duracao_s');
+    ['ponta', 'mcp', 'radial'].forEach(function (k) { ['E', 'D'].forEach(function (l) { MARCIA.reatividade.INDICES.forEach(function (i) { c.push('reat_' + k + '_' + l + '_' + i); }); }); });
+    c.push('img_obs');
     return c;
   }
   function linha(x) {
     var r = {}, sn = function (v) { return v === 'Sim' ? 1 : v === 'Não' ? 0 : ''; };
-    r.codigo = x.codigo; r.sessao_id = x.id; r.fase = x.fase; r.avaliador = x.avaliador; r.data = (x.inicio || '').slice(0, 10); r.hora = (x.inicio || '').slice(11, 16);
+    r.codigo = x.codigo; r.sessao_id = x.id; r.avaliador = x.avaliador; r.data = (x.inicio || '').slice(0, 10); r.hora = (x.inicio || '').slice(11, 16);
     r.idade = idade(x.ident && x.ident.nascimento, x.inicio); r.tcle = x.tcle ? 1 : 0;
     r.amb_temp_sala_C = x.amb.temp_sala; r.amb_ur_pct = x.amb.ur; r.aclim_inicio = x.aclim_inicio || ''; r.aclim_ate_imagens_s = x.aclim_tempo_s || '';
     F.VOLUNTARIO.forEach(function (f) { r[f.id] = f.tipo === 'simnao' ? sn(x.vol[f.id]) : x.vol[f.id]; });
@@ -365,9 +559,18 @@
     var dom = ['meem_orient_temporal', 'meem_orient_espacial', 'meem_memoria_imediata', 'meem_atencao_calculo', 'meem_evocacao', 'meem_linguagem'];
     F.MEEM.forEach(function (d, k) { var t = 0; d.itens.forEach(function (i) { r[i.id] = x.meem[i.id] ? 1 : 0; t += r[i.id]; }); r[dom[k]] = x.etapa > 5 ? t : ''; });
     r.meem_total = x.etapa > 5 ? escoreMeem(x) : '';
-    var g = x.img; r.img_horario = g.img_horario; r.img_temp_sala = g.img_temp_sala; r.img_ur = g.img_ur;
-    F.IMAGENS.map(function (q) { return q.id; }).concat(['img_maos_pre', 'img_maos_pos']).forEach(function (id) { F.REPETICOES.forEach(function (k) { r[id + '_' + k] = g[id + '_' + k] ? 1 : 0; }); });
-    r.oclusao_pressao = g.oclusao_pressao; r.oclusao_inicio = g.oclusao_inicio; r.oclusao_fim = g.oclusao_fim;
+    var g = x.img || {}, se = g.series || {}; r.img_horario = g.img_horario; r.img_temp_sala = g.img_temp_sala; r.img_ur = g.img_ur; r.lado_mao_esq_imagem = g.lado_esq_img;
+    F.SERIES.forEach(function (q) {
+      var d = se[q.id]; r[q.id + '_n_imagens'] = d ? d.arquivos.length : 0; if (!d) return;
+      var med = MARCIA.analise.mediaSerie(d.res);
+      Object.keys(med).forEach(function (rg) { MARCIA.seg.NOMES.forEach(function (m) { r[q.id + '_' + rg + '_' + m] = med[rg][m]; }); });
+    });
+    var re = g.reat;
+    if (re) {
+      r.reat_n_imagens = re.arquivos.length; r.reat_intervalo_s = re.cfg.intervalo_s; r.reat_n_repouso = re.cfg.n_repouso; r.reat_oclusao_s = re.cfg.oclusao_s; r.reat_pressao_mmhg = re.cfg.pressao_mmhg;
+      Object.keys(re.indices || {}).forEach(function (k) { MARCIA.reatividade.INDICES.forEach(function (i) { r['reat_' + k + '_' + i] = re.indices[k][i]; }); });
+    }
+    r.oclusao_inicio = g.oclusao_inicio; r.oclusao_fim = g.oclusao_fim;
     r.oclusao_duracao_s = g.oclusao_inicio && g.oclusao_fim ? Math.round((new Date(g.oclusao_fim) - new Date(g.oclusao_inicio)) / 1000) : ''; r.img_obs = g.img_obs;
     return r;
   }

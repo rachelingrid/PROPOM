@@ -114,20 +114,19 @@ MARCIA.form = (function () {
   var MEEM_REF = 'FOLSTEIN, M. F.; FOLSTEIN, S. E.; McHUGH, P. R. "Mini-mental state". Journal of Psychiatric Research, v. 12, p. 189-198, 1975. ' +
     'BRUCKI, S. M. D. et al. Sugestões para o uso do mini-exame do estado mental no Brasil. Arquivos de Neuro-Psiquiatria, v. 61, n. 3B, p. 777-781, 2003.';
 
-  // ---------- Imagens térmicas (folha de coleta) ----------
-  var IMAGENS = [
-    { id: 'img_mmss_tronco_ap', rotulo: 'MMSS e tronco (AP)' },
-    { id: 'img_mmss_tronco_pa', rotulo: 'MMSS e tronco (PA)' },
-    { id: 'img_mmii_ap', rotulo: 'MMII (AP)' },
-    { id: 'img_mmii_pa', rotulo: 'MMII (PA)' },
-    { id: 'img_face', rotulo: 'Face' },
-    { id: 'img_maos_dorsal', rotulo: 'Mãos (dorsal)' },
-    { id: 'img_maos_palmar', rotulo: 'Mãos (palmar)' }
+  // ---------- Imagens térmicas: séries carregadas no app (JPG radiométrico da UTi320E) ----------
+  // tipo define o algoritmo de ROI automática (pasta termo/); n = imagens esperadas na série
+  var SERIES = [
+    { id: 'tronco_ap', rotulo: 'MMSS e tronco (AP)', n: 3, tipo: 'bracos', vista: 'AP', regiao: 'Bíceps (braço anterior)' },
+    { id: 'tronco_pa', rotulo: 'MMSS e tronco (PA)', n: 3, tipo: 'bracos', vista: 'PA', regiao: 'Tríceps (braço posterior)' },
+    { id: 'mmii_ap', rotulo: 'MMII (AP)', n: 3, tipo: 'pernas', vista: 'AP', regiao: 'Quadríceps (coxa anterior)' },
+    { id: 'mmii_pa', rotulo: 'MMII (PA)', n: 3, tipo: 'pernas', vista: 'PA', regiao: 'Tríceps sural / gastrocnêmio' },
+    { id: 'maos_ap', rotulo: 'Mãos (AP / dorsal)', n: 3, tipo: 'maos', regiao: 'Ponta do dedo, metacarpofalangeana, radial do carpo' },
+    { id: 'maos_pa', rotulo: 'Mãos (PA / palmar)', n: 3, tipo: 'maos', regiao: 'Ponta do dedo, metacarpofalangeana, radial do carpo' },
+    { id: 'face', rotulo: 'Face', n: 3, tipo: 'face', regiao: 'Quadrante superior medial periorbital 3x3' }
   ];
-  var REPETICOES = ['r1', 'r2', 'r3'];
-  var OCLUSAO_S = 120;   // TCLE: manguito no braço esquerdo por 2 minutos
+  var REATIVIDADE = { id: 'reatividade', rotulo: 'Reatividade vascular', n: 25 };
 
   return { IDENT: IDENT, VOLUNTARIO: VOLUNTARIO, HISTORICO: HISTORICO, SINTOMAS: SINTOMAS, DOENCAS: DOENCAS,
-           ORIENTACOES: ORIENTACOES, EXAMES: EXAMES, MEEM: MEEM, MEEM_REF: MEEM_REF, IMAGENS: IMAGENS,
-           REPETICOES: REPETICOES, OCLUSAO_S: OCLUSAO_S };
+           ORIENTACOES: ORIENTACOES, EXAMES: EXAMES, MEEM: MEEM, MEEM_REF: MEEM_REF, SERIES: SERIES, REATIVIDADE: REATIVIDADE };
 })();

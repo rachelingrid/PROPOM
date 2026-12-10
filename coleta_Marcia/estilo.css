@@ -5,3 +5,9 @@
 .marcas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 14px}
 .campo .rot{display:block;margin-top:.6em}.simnao{display:flex;gap:18px;margin:.2em 0 .4em}.simnao label{display:flex;gap:6px;align-items:center;margin:0}.simnao input{width:auto}
 table.regioes td,table.regioes th{text-align:center}table.regioes td:first-child{text-align:left}table.regioes input{width:26px;height:26px}
+.dialogo-fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dialogo{background:var(--fundo);color:var(--texto);border-radius:12px;padding:20px 24px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.escore-grande{font-size:3rem;font-weight:700;text-align:center;margin:.2em 0}
+.miniaturas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mini{width:100%;max-width:320px;image-rendering:pixelated;border:1px solid var(--borda)}
+.grafico{width:100%;height:auto;border:1px solid var(--borda);background:#fff}.rolar{overflow-x:auto}
+section.serie{border-top:1px solid var(--borda);margin-top:1.2em;padding-top:.4em}
