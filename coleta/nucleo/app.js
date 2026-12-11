@@ -281,25 +281,52 @@
   }
 
   function termografia() {
-    var impede = P.cadastro.avaliar(sessao.exclusao).impede_termografia, TG = P.termografia, N = TG.PARAM.N_IMAGENS;
+    var impede = P.cadastro.avaliar(sessao.exclusao).impede_termografia, TG = P.termografia, N = TG.PARAM.N_IMAGENS, RAIO = 20;
+    var NOME_OLHO = { od: 'DIREITO do participante (lado esquerdo da imagem)', oe: 'ESQUERDO do participante (lado direito da imagem)' };
+    var marcando = {};   // por série: { olho, zx, zy, cand:{x,y} }
     sessao.termo = sessao.termo || {};
     var html = '<h2>Termografia da face</h2>' + (impede ? '<p class="alerta">Critério de nível 1 marcado: termografia não deve ser feita hoje.</p>' : '') +
       '<p class="nota">Sentado, lente na altura dos olhos, 50 cm, perpendicular. ' + N + ' imagens de olhos abertos e ' + N + ' de olhos fechados. ' +
-      'Selecione as ' + N + ' de cada série de uma vez (a ordem segue o nome do arquivo). Na imagem central, toque exatamente no <b>canto interno</b> do olho DIREITO do participante (lado esquerdo da imagem) e depois do ESQUERDO. ' +
+      'Selecione as ' + N + ' de cada série de uma vez (a ordem segue o nome do arquivo). ' +
+      'Para marcar: toque perto do olho na imagem; na lupa ampliada, toque exatamente no <b>canto interno</b>, ajuste com as setas se precisar e confirme. ' +
       'A ROI ' + TG.PARAM.LADO + '×' + TG.PARAM.LADO + ' fica no quadrante superior medial do canto. A 1ª e a última imagem são descartadas; a medida é a média das 3 centrais.</p>';
     CONDICOES_T.forEach(function (c) {
       html += '<section class="serie"><h3>' + c[1] + '</h3><label class="botao">Carregar ' + N + ' JPG<input data-serie="' + c[0] + '" type="file" accept=".jpg,.jpeg,image/jpeg" multiple hidden></label>' +
-        '<p class="nota" id="inf_' + c[0] + '"></p><canvas data-cv="' + c[0] + '" class="termo"></canvas><div class="botoes"><button data-refazer="' + c[0] + '">Refazer ROIs</button></div><div id="met_' + c[0] + '"></div></section>';
+        '<p class="nota" id="arq_' + c[0] + '"></p><p class="passo-roi" id="inf_' + c[0] + '"></p>' +
+        '<canvas data-cv="' + c[0] + '" class="termo"></canvas>' +
+        '<div class="lupa" id="lupa_' + c[0] + '" hidden><canvas data-lupa="' + c[0] + '"></canvas>' +
+        '<p class="nota" id="lupainf_' + c[0] + '"></p>' +
+        '<div class="setas"><button data-seta="' + c[0] + '" data-dx="0" data-dy="-1">↑</button><button data-seta="' + c[0] + '" data-dx="-1" data-dy="0">←</button>' +
+        '<button data-seta="' + c[0] + '" data-dx="1" data-dy="0">→</button><button data-seta="' + c[0] + '" data-dx="0" data-dy="1">↓</button></div>' +
+        '<div class="botoes"><button data-cancelar="' + c[0] + '">Cancelar</button><button class="grande" data-confirmar="' + c[0] + '">Confirmar canto</button></div></div>' +
+        '<div class="botoes"><button data-refazer="' + c[0] + '" data-olho="od">Remarcar olho direito</button><button data-refazer="' + c[0] + '" data-olho="oe">Remarcar olho esquerdo</button></div>' +
+        '<div id="met_' + c[0] + '"></div></section>';
     });
     html += '<div class="botoes"><button id="voltar">Voltar</button><button id="seguir" class="grande">Seguir</button></div>';
     tela(4, html, function () {
+      function proximoOlho(t) { return !t.roi || !t.roi.od ? 'od' : !t.roi.oe ? 'oe' : null; }
+      function meio(cond) { var M = mats[cond] || []; return M[Math.floor((M.length - 1) / 2)]; }
+
       function mostrar(cond) {
-        var t = sessao.termo[cond] || {}, M = mats[cond] || [], cv = app.querySelector('[data-cv=' + cond + ']');
-        var meio = Math.floor((M.length - 1) / 2);
-        $('#inf_' + cond).textContent = M.length ? M.length + ' imagens: ' + (t.arquivos || []).join(', ') + (M.length !== N ? ' — ATENÇÃO: esperadas ' + N : '') +
-          ' · ' + (!t.roi || !t.roi.od ? 'toque no canto interno do olho DIREITO' : !t.roi.oe ? 'toque no canto interno do olho ESQUERDO' : 'ROIs definidas') : '';
-        if (!M.length) { cv.style.display = 'none'; $('#met_' + cond).innerHTML = ''; return; }
-        cv.style.display = ''; TG.desenhar(cv, M[meio], t.roi ? [t.roi.od, t.roi.oe] : []);
+        var t = sessao.termo[cond] || {}, M = mats[cond] || [], cv = app.querySelector('[data-cv=' + cond + ']'), mk = marcando[cond];
+        $('#arq_' + cond).textContent = M.length ? M.length + ' imagens: ' + (t.arquivos || []).join(', ') + (M.length !== N ? ' — ATENÇÃO: esperadas ' + N : '') : '';
+        var prox = M.length ? proximoOlho(t) : null;
+        $('#inf_' + cond).innerHTML = !M.length ? '' : mk ? 'Marcando o olho <b>' + NOME_OLHO[mk.olho] + '</b> na lupa abaixo.'
+          : prox ? '① Toque perto do olho <b>' + NOME_OLHO[prox] + '</b>.' : '✓ ROIs definidas nos dois olhos.';
+        if (!M.length) { cv.style.display = 'none'; $('#met_' + cond).innerHTML = ''; $('#lupa_' + cond).hidden = true; return; }
+        cv.style.display = '';
+        var rois = t.roi ? [t.roi.od, t.roi.oe] : [];
+        if (mk && mk.cand) rois = rois.concat([TG.roiSuperiorMedial(mk.cand.x, mk.cand.y, mk.olho)]);
+        TG.desenhar(cv, meio(cond), rois);
+        var lupa = $('#lupa_' + cond);
+        lupa.hidden = !mk;
+        if (mk) {
+          var T = meio(cond), esc = TG.escalaCor(T);
+          mk.rec = TG.desenharLupa(app.querySelector('[data-lupa=' + cond + ']'), T, mk.zx, mk.zy, RAIO, mk.cand, mk.olho, esc);
+          $('#lupainf_' + cond).textContent = mk.cand ? '② Canto interno em x ' + mk.cand.x + ', y ' + mk.cand.y + ' (' + T[mk.cand.y * 320 + mk.cand.x].toFixed(2) + ' °C). Ajuste com as setas ou toque de novo, e confirme.'
+            : '② Toque exatamente no canto interno do olho.';
+          app.querySelector('[data-confirmar=' + cond + ']').disabled = !mk.cand;
+        }
         recalcular(cond);
         if (t.res) {
           var dif = TG.diferenca(t.res.od.final, t.res.oe.final);
@@ -309,6 +336,7 @@
           }).join('') + '<tr><th>Estabilidade (DP da média entre as 3)</th><td>' + t.res.od.estab_dp_media.toFixed(3) + '</td><td>' + t.res.oe.estab_dp_media.toFixed(3) + '</td><td></td></tr></table>';
         } else $('#met_' + cond).innerHTML = '';
       }
+
       app.querySelectorAll('[data-serie]').forEach(function (inp) {
         inp.onchange = function (e) {
           var cond = inp.getAttribute('data-serie'), fs = Array.prototype.slice.call(e.target.files).sort(function (a, b) { return a.name.localeCompare(b.name); });
@@ -316,27 +344,70 @@
           if (fs.length !== N && !confirm('Foram selecionadas ' + fs.length + ' imagens (o protocolo pede ' + N + '). Continuar?')) return;
           Promise.all(fs.map(lerArquivo)).then(function (bufs) {
             var lidas = [];
-            try { lidas = bufs.map(TG.lerJPG); } catch (er) { alert('Arquivo recusado: ' + er.message); return; }
+            try { lidas = bufs.map(TG.lerJPG); } catch (er) { alert('Arquivo recusado: ' + er.message + '\nUse o JPG original da câmera (não enviado por WhatsApp nem editado).'); return; }
             mats[cond] = lidas.map(function (x) { return x.T; });
             sessao.termo[cond] = { arquivos: fs.map(function (f) { return f.name; }), meta: lidas[0].meta, carregado_em: new Date().toISOString() };
+            delete marcando[cond];
             if (cond === 'aberto' && sessao.dados.aclim_fim) sessao.dados.intervalo_aclim_foto_s = Math.round((Date.now() - new Date(sessao.dados.aclim_fim)) / 1000);
             var ops = lidas.map(function (x, i) { return P.db.salvar('matrizes', { id: sessao.id + '_' + cond + '_' + i, sessao_id: sessao.id, condicao: cond, ordem: i, largura: 320, altura: 240, dados: x.T, meta: x.meta, arquivo: fs[i].name }); });
             Promise.all(ops).then(salvar); mostrar(cond);
           });
         };
       });
+
+      // ① toque na imagem inteira: abre a lupa em torno do ponto
       app.querySelectorAll('[data-cv]').forEach(function (cv) {
         cv.onclick = function (e) {
           var cond = cv.getAttribute('data-cv'), t = sessao.termo[cond]; if (!t) return;
-          t.roi = t.roi || {}; if (t.roi.od && t.roi.oe) return;
+          var mk = marcando[cond], olho = mk ? mk.olho : proximoOlho(t); if (!olho) return;
           var r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) * 320 / r.width), y = Math.floor((e.clientY - r.top) * 240 / r.height);
-          var olho = t.roi.od ? 'oe' : 'od'; t.roi[olho] = TG.roiSuperiorMedial(x, y, olho);
-          mostrar(cond); salvar();
+          marcando[cond] = { olho: olho, zx: x, zy: y, cand: null };
+          mostrar(cond);
+          $('#lupa_' + cond).scrollIntoView({ block: 'center', behavior: 'smooth' });
         };
       });
-      app.querySelectorAll('[data-refazer]').forEach(function (b) { b.onclick = function () { var c = b.getAttribute('data-refazer'); if (sessao.termo[c]) { delete sessao.termo[c].roi; delete sessao.termo[c].res; } mostrar(c); salvar(); }; });
+      // ② toque na lupa: escolhe o pixel exato
+      app.querySelectorAll('[data-lupa]').forEach(function (lc) {
+        lc.onclick = function (e) {
+          var cond = lc.getAttribute('data-lupa'), mk = marcando[cond]; if (!mk || !mk.rec) return;
+          var r = lc.getBoundingClientRect(), lado = mk.rec.lado;
+          mk.cand = { x: mk.rec.x0 + Math.min(lado - 1, Math.floor((e.clientX - r.left) * lado / r.width)),
+                      y: mk.rec.y0 + Math.min(lado - 1, Math.floor((e.clientY - r.top) * lado / r.height)) };
+          mostrar(cond);
+        };
+      });
+      app.querySelectorAll('[data-seta]').forEach(function (b) {
+        b.onclick = function () {
+          var cond = b.getAttribute('data-seta'), mk = marcando[cond]; if (!mk) return;
+          var c = mk.cand || { x: mk.zx, y: mk.zy };
+          mk.cand = { x: Math.max(0, Math.min(319, c.x + Number(b.getAttribute('data-dx')))), y: Math.max(0, Math.min(239, c.y + Number(b.getAttribute('data-dy')))) };
+          mostrar(cond);
+        };
+      });
+      app.querySelectorAll('[data-confirmar]').forEach(function (b) {
+        b.onclick = function () {
+          var cond = b.getAttribute('data-confirmar'), mk = marcando[cond], t = sessao.termo[cond]; if (!mk || !mk.cand) return;
+          t.roi = t.roi || {}; t.roi[mk.olho] = TG.roiSuperiorMedial(mk.cand.x, mk.cand.y, mk.olho);
+          delete t.res; delete marcando[cond]; mostrar(cond); salvar();
+          app.querySelector('[data-cv=' + cond + ']').scrollIntoView({ block: 'center', behavior: 'smooth' });
+        };
+      });
+      app.querySelectorAll('[data-cancelar]').forEach(function (b) { b.onclick = function () { delete marcando[b.getAttribute('data-cancelar')]; mostrar(b.getAttribute('data-cancelar')); }; });
+      app.querySelectorAll('[data-refazer]').forEach(function (b) {
+        b.onclick = function () {
+          var c = b.getAttribute('data-refazer'), o = b.getAttribute('data-olho'), t = sessao.termo[c]; if (!t) return;
+          if (t.roi) delete t.roi[o]; delete t.res;
+          var ex = t.roi && t.roi[o === 'od' ? 'oe' : 'od'];
+          marcando[c] = { olho: o, zx: ex ? 320 - ex.canto_x : (o === 'od' ? 130 : 190), zy: ex ? ex.canto_y : 110, cand: null };
+          mostrar(c); salvar(); $('#lupa_' + c).scrollIntoView({ block: 'center', behavior: 'smooth' });
+        };
+      });
       $('#voltar').onclick = aclimatacao;
-      $('#seguir').onclick = function () { sessao.etapa = 5; salvar().then(sinais); };
+      $('#seguir').onclick = function () {
+        var faltam = CONDICOES_T.filter(function (c) { var t = sessao.termo[c[0]]; return t && (!t.roi || !t.roi.od || !t.roi.oe); });
+        if (faltam.length && !confirm('A série de ' + faltam.map(function (c) { return c[1].toLowerCase(); }).join(' e ') + ' está com ROI incompleta. Seguir mesmo assim?')) return;
+        sessao.etapa = 5; salvar().then(sinais);
+      };
       carregarMatrizes().then(function () { CONDICOES_T.forEach(function (c) { mostrar(c[0]); }); });
     });
   }
@@ -384,11 +455,14 @@
   // ---------------- 8. Relatório ----------------
   function final() {
     sessao.concluida = true; salvar();
-    var url = '', t = sessao.termo && sessao.termo.aberto, M = mats.aberto || [];
-    if (M.length) {
-      var cv = document.createElement('canvas'), meio = Math.floor((M.length - 1) / 2);
-      P.termografia.desenhar(cv, M[meio], t && t.roi ? [t.roi.od, t.roi.oe] : []); url = cv.toDataURL('image/png');
-    }
+    var figs = {};
+    [['aberto', 'Olhos abertos — imagem central da série'], ['fechado', 'Olhos fechados — imagem central da série']].forEach(function (c) {
+      var t = sessao.termo && sessao.termo[c[0]], M = mats[c[0]] || [];
+      if (!M.length || !t || !t.roi) return;
+      recalcular(c[0]);
+      figs[c[0]] = P.termografia.figuraRelatorio(M[Math.floor((M.length - 1) / 2)], t.roi, t.res, c[1]);
+    });
+    var url = figs;
     tela(7, '<h2>Relatório</h2><div class="previa">' + P.relatorio.gerar(sessao, participante, url) + '</div>' +
       '<div class="botoes"><button id="voltar">Voltar</button><button id="pdfRel" class="grande">Gerar PDF (imprimir → salvar como PDF)</button><button id="fim">Concluir</button></div>',
       function () {
