@@ -4,7 +4,7 @@
  *
  * CSV: uma linha por SESSÃO, separador ';', decimal '.', UTF-8. SEM nome, telefone, e-mail
  *      ou data de nascimento — só o código pseudonimizado e a idade. Pronto para o Octave
- *      (ver coleta/octave/ler_coleta.m). Colunas descritas em coleta/dicionario_dados.csv.
+ *      (ver app/octave/ler_coleta.m). Colunas descritas em app/dicionario_dados.csv.
  * JSON: backup COMPLETO (inclui identificação e matrizes térmicas). Guardar em local seguro;
  *      NUNCA enviar ao GitHub.
  */

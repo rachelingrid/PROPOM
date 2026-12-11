@@ -1,7 +1,0 @@
-.barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:.4em 0 1em;position:sticky;top:0;background:var(--fundo);padding:6px 0;z-index:2;border-bottom:1px solid var(--borda)}
-.barra .etiqueta{background:var(--lab)}.aclim{font-variant-numeric:tabular-nums}
-.linha{display:flex;flex-wrap:wrap;gap:12px}.linha>*{flex:1 1 160px}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 14px}
-.marcas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 14px}
-.campo .rot{display:block;margin-top:.6em}.simnao{display:flex;gap:18px;margin:.2em 0 .4em}.simnao label{display:flex;gap:6px;align-items:center;margin:0}.simnao input{width:auto}
-table.regioes td,table.regioes th{text-align:center}table.regioes td:first-child{text-align:left}table.regioes input{width:26px;height:26px}

@@ -3,7 +3,7 @@ function D = ler_coleta(arquivo)
 %
 %   D = ler_coleta('propom_coleta_AAAA-MM-DD_HHMMSS.csv')
 %
-%   Devolve uma struct com um campo por coluna (ver coleta/dicionario_dados.csv):
+%   Devolve uma struct com um campo por coluna (ver app/dicionario_dados.csv):
 %   colunas numéricas viram vetores double (vazio -> NaN); as demais, cell de texto.
 %
 %   Exemplos:

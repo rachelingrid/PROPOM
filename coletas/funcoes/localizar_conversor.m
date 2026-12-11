@@ -9,7 +9,7 @@ function d = localizar_conversor(P)
     cands{end+1} = P.pasta_conversor;
     cands{end+1} = fullfile(P.pasta_conversor, 'octave');
   end
-  coleta = fileparts(fileparts(mfilename('fullpath')));   % .../PROPOM/coleta
+  coleta = fileparts(fileparts(mfilename('fullpath')));   % .../PROPOM/coletas
   repo = fileparts(coleta);                               % .../PROPOM
   for base = {fileparts(repo), repo, coleta}
     l = dir(fullfile(base{1}, 'conversor-jpg-csv-uti320e*'));

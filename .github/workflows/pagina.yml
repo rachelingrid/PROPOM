@@ -37,13 +37,10 @@ jobs:
 
       - name: Incluir o app de coleta (offline, sem dados de participantes)
         run: |
-          mkdir -p site/coleta
-          cp -r coleta/. site/coleta/
-          rm -rf site/coleta/octave
-          test -f site/coleta/index.html
-          mkdir -p site/coleta_Marcia
-          cp -r coleta_Marcia/. site/coleta_Marcia/
-          test -f site/coleta_Marcia/index.html
+          mkdir -p site/app
+          cp -r app/. site/app/
+          rm -rf site/app/octave
+          test -f site/app/index.html
 
       - name: Preparar a página
         uses: actions/upload-pages-artifact@v3

@@ -35,7 +35,7 @@ O resultado esperado é "18 testes aprovados".
 
 Nenhum desses passos usa a internet depois do download.
 
-**Onde ficam os dados.** As coletas ficam em `coleta\PROPOM_DADOS`, **no computador onde rodou**. Para levar os dados com você, aponte `P.raiz` em `config_propom.m` para um pendrive ou HD externo, por exemplo `'E:\PROPOM_DADOS'`. Ao trocar de computador, basta usar o mesmo pendrive.
+**Onde ficam os dados.** As coletas ficam em `coletas\PROPOM_DADOS`, **no computador onde rodou**. Para levar os dados com você, aponte `P.raiz` em `config_propom.m` para um pendrive ou HD externo, por exemplo `'E:\PROPOM_DADOS'`. Ao trocar de computador, basta usar o mesmo pendrive.
 
 ## Uso
 
